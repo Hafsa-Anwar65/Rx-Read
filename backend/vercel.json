@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "app.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{tests/**,eval/**,**/test_*.py,.pytest_cache/**,**/__pycache__/**}"
+    }
+  }
+}

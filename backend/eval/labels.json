@@ -1,0 +1,1466 @@
+[
+ {
+  "file": "sample 1.jpg",
+  "items": [
+   {
+    "name": "Paracetamol",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Ibuprofen",
+    "strength": "400mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Diclofenac",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Naproxen",
+    "strength": "250mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Mefenamic acid",
+    "strength": "250mg",
+    "form": "capsule",
+    "dosage": "SOS"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/01.png",
+  "items": [
+   {
+    "name": "Levocetirizine",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Loratadine",
+    "strength": "10mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Chlorpheniramine",
+    "strength": "4mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Dextromethorphan",
+    "strength": "15mg/5mL",
+    "form": "syrup",
+    "dosage": "2 tsp TDS"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/02.png",
+  "items": [
+   {
+    "name": "Ambroxol",
+    "strength": "30mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Theophylline",
+    "strength": "200mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Budesonide",
+    "strength": "200mcg",
+    "form": "inhaler",
+    "dosage": "2 puffs BD"
+   },
+   {
+    "name": "Dexamethasone",
+    "strength": "4mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/03.png",
+  "items": [
+   {
+    "name": "Alprazolam",
+    "strength": "0.5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Amitriptyline",
+    "strength": "25mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/04.png",
+  "items": [
+   {
+    "name": "Tramadol",
+    "strength": "50mg",
+    "form": "capsule",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Celecoxib",
+    "strength": "200mg",
+    "form": "capsule",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Etoricoxib",
+    "strength": "90mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Ketorolac",
+    "strength": "10mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/05.png",
+  "items": [
+   {
+    "name": "Colchicine",
+    "strength": "0.5mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Allopurinol",
+    "strength": "100mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Methotrexate",
+    "strength": "2.5mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Tizanidine",
+    "strength": "2mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/01.png",
+  "items": [
+   {
+    "name": "Hydroxyurea",
+    "strength": "500mg",
+    "form": "capsule",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Mercaptopurine",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Bicalutamide",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/01.png",
+  "items": [
+   {
+    "name": "Clonazepam",
+    "strength": "0.5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Medroxyprogesterone",
+    "strength": "10mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Etoricoxib",
+    "strength": "90mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Metformin",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+0+1 P/c"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/06.png",
+  "items": [
+   {
+    "name": "Baclofen",
+    "strength": "10mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Alendronate",
+    "strength": "70mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Calcium carbonate",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Folic acid",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/07.png",
+  "items": [
+   {
+    "name": "Methylcobalamin",
+    "strength": "500mcg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Zinc sulfate",
+    "strength": "20mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Pregabalin",
+    "strength": "75mg",
+    "form": "capsule",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Carbamazepine",
+    "strength": "200mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/08.png",
+  "items": [
+   {
+    "name": "Sodium valproate",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Levetiracetam",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Phenytoin",
+    "strength": "100mg",
+    "form": "capsule",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Sumatriptan",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/09.png",
+  "items": [
+   {
+    "name": "Propranolol",
+    "strength": "40mg",
+    "form": "tablet",
+    "dosage": "1+0+1 P/c"
+   },
+   {
+    "name": "Flunarizine",
+    "strength": "5mg",
+    "form": "capsule",
+    "dosage": "1+0+1 P/c"
+   },
+   {
+    "name": "Betahistine",
+    "strength": "16mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Cinnarizine",
+    "strength": "25mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/10.png",
+  "items": [
+   {
+    "name": "Fluoxetine",
+    "strength": "20mg",
+    "form": "capsule",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Paroxetine",
+    "strength": "20mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Mirtazapine",
+    "strength": "15mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Clonazepam",
+    "strength": "0.5mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/11.png",
+  "items": [
+   {
+    "name": "Diazepam",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Zolpidem",
+    "strength": "10mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Risperidone",
+    "strength": "2mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Olanzapine",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/12.png",
+  "items": [
+   {
+    "name": "Quetiapine",
+    "strength": "25mg",
+    "form": "tablet",
+    "dosage": "1+0+1 P/c"
+   },
+   {
+    "name": "Lithium carbonate",
+    "strength": "300mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Donepezil",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Levodopa-carbidopa",
+    "strength": "100/25mg",
+    "form": "tablet",
+    "dosage": "1+0+1 P/c"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/13.png",
+  "items": [
+   {
+    "name": "Tamsulosin",
+    "strength": "0.4mg",
+    "form": "capsule",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Finasteride",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Sildenafil",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Tolterodine",
+    "strength": "2mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/14.png",
+  "items": [
+   {
+    "name": "Norethisterone",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Medroxyprogesterone",
+    "strength": "10mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Tranexamic acid",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Ethinylestradiol-levonorgestrel",
+    "strength": "30/150mcg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/15.png",
+  "items": [
+   {
+    "name": "Clomiphene",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Metoclopramide",
+    "strength": "10mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Prochlorperazine",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Cyproheptadine",
+    "strength": "4mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/16.png",
+  "items": [
+   {
+    "name": "Betamethasone",
+    "strength": "0.1%",
+    "form": "cream",
+    "dosage": "apply BD"
+   },
+   {
+    "name": "Mupirocin",
+    "strength": "2%",
+    "form": "cream",
+    "dosage": "apply BD"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/17.png",
+  "items": [
+   {
+    "name": "Tamoxifen",
+    "strength": "20mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Letrozole",
+    "strength": "2.5mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Anastrozole",
+    "strength": "1mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled2/18.png",
+  "items": [
+   {
+    "name": "Capecitabine",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Imatinib",
+    "strength": "400mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Cyclophosphamide",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/02.png",
+  "items": [
+   {
+    "name": "Temozolomide",
+    "strength": "100mg",
+    "form": "capsule",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Isoniazid",
+    "strength": "300mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Rifampicin",
+    "strength": "450mg",
+    "form": "capsule",
+    "dosage": "1+1+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/03.png",
+  "items": [
+   {
+    "name": "Pyrazinamide",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Ethambutol",
+    "strength": "400mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Streptomycin",
+    "strength": "1g",
+    "form": "injection",
+    "dosage": "as advised"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/04.png",
+  "items": [
+   {
+    "name": "Dolutegravir-lamivudine-tenofovir",
+    "strength": "50/300/300mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Efavirenz",
+    "strength": "600mg",
+    "form": "tablet",
+    "dosage": "1+0+1 P/c"
+   },
+   {
+    "name": "Zidovudine",
+    "strength": "300mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/05.png",
+  "items": [
+   {
+    "name": "Lopinavir-ritonavir",
+    "strength": "200/50mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Sofosbuvir",
+    "strength": "400mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Daclatasvir",
+    "strength": "60mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/06.png",
+  "items": [
+   {
+    "name": "Entecavir",
+    "strength": "0.5mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Tenofovir",
+    "strength": "300mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Tacrolimus",
+    "strength": "1mg",
+    "form": "capsule",
+    "dosage": "1+1+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/07.png",
+  "items": [
+   {
+    "name": "Mycophenolate mofetil",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Azathioprine",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Cyclosporine",
+    "strength": "100mg",
+    "form": "capsule",
+    "dosage": "1+0+0"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/08.png",
+  "items": [
+   {
+    "name": "Epoetin alfa",
+    "strength": "4000IU",
+    "form": "injection",
+    "dosage": "as advised"
+   },
+   {
+    "name": "Sevelamer",
+    "strength": "800mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Calcitriol",
+    "strength": "0.25mcg",
+    "form": "capsule",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/09.png",
+  "items": [
+   {
+    "name": "Sodium bicarbonate",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Sacubitril-valsartan",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Ivabradine",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/10.png",
+  "items": [
+   {
+    "name": "Amiodarone",
+    "strength": "200mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Ticagrelor",
+    "strength": "90mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Apixaban",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/11.png",
+  "items": [
+   {
+    "name": "Enoxaparin",
+    "strength": "40mg",
+    "form": "injection",
+    "dosage": "as advised"
+   },
+   {
+    "name": "Nitroglycerin",
+    "strength": "0.5mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Alteplase",
+    "strength": "50mg",
+    "form": "injection",
+    "dosage": "as advised"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/12.png",
+  "items": [
+   {
+    "name": "Adrenaline",
+    "strength": "1mg/mL",
+    "form": "injection",
+    "dosage": "as advised"
+   },
+   {
+    "name": "Hydrocortisone",
+    "strength": "100mg",
+    "form": "injection",
+    "dosage": "as advised"
+   },
+   {
+    "name": "Morphine",
+    "strength": "10mg",
+    "form": "injection",
+    "dosage": "as advised"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/13.png",
+  "items": [
+   {
+    "name": "Noradrenaline",
+    "strength": "4mg/4mL",
+    "form": "injection",
+    "dosage": "as advised"
+   },
+   {
+    "name": "Vancomycin",
+    "strength": "500mg",
+    "form": "injection",
+    "dosage": "as advised"
+   },
+   {
+    "name": "Meropenem",
+    "strength": "1g",
+    "form": "injection",
+    "dosage": "as advised"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/14.png",
+  "items": [
+   {
+    "name": "Piperacillin-tazobactam",
+    "strength": "4.5g",
+    "form": "injection",
+    "dosage": "as advised"
+   },
+   {
+    "name": "Insulin regular",
+    "strength": "100IU/mL",
+    "form": "injection",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Insulin NPH",
+    "strength": "100IU/mL",
+    "form": "injection",
+    "dosage": "1+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/15.png",
+  "items": [
+   {
+    "name": "Tiotropium",
+    "strength": "18mcg",
+    "form": "inhaler",
+    "dosage": "2 puffs BD"
+   },
+   {
+    "name": "Rifaximin",
+    "strength": "550mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/16.png",
+  "items": [
+   {
+    "name": "Noradrenaline",
+    "strength": "4mg/4mL",
+    "form": "injection",
+    "dosage": "as advised"
+   },
+   {
+    "name": "Cephalexin",
+    "strength": "500mg",
+    "form": "capsule",
+    "dosage": "1+0+1 P/c"
+   },
+   {
+    "name": "Insulin glargine",
+    "strength": "",
+    "form": "injection",
+    "dosage": "as advised"
+   },
+   {
+    "name": "Cyclophosphamide",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/17.png",
+  "items": [
+   {
+    "name": "Salbutamol",
+    "strength": "100mcg",
+    "form": "inhaler",
+    "dosage": "2 puffs BD"
+   },
+   {
+    "name": "Sertraline",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Levodopa-carbidopa",
+    "strength": "100/25mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Cefixime",
+    "strength": "400mg",
+    "form": "capsule",
+    "dosage": "1+0+1 p/c"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/18.png",
+  "items": [
+   {
+    "name": "Theophylline",
+    "strength": "200mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Tramadol",
+    "strength": "50mg",
+    "form": "capsule",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Isosorbide mononitrate",
+    "strength": "30mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Naproxen",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/19.png",
+  "items": [
+   {
+    "name": "Atorvastatin",
+    "strength": "20mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Glimepiride",
+    "strength": "2mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Pyrazinamide",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+0+1 P/c"
+   },
+   {
+    "name": "Pregabalin",
+    "strength": "75mg",
+    "form": "capsule",
+    "dosage": "1+0+0"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled3/20.png",
+  "items": [
+   {
+    "name": "Ticagrelor",
+    "strength": "90mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Pioglitazone",
+    "strength": "15mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Cyclosporine",
+    "strength": "100mg",
+    "form": "capsule",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Nitroglycerin",
+    "strength": "0.5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/02.png",
+  "items": [
+   {
+    "name": "Baclofen",
+    "strength": "10mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Phenytoin",
+    "strength": "100mg",
+    "form": "capsule",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Dextromethorphan",
+    "strength": "15mg/5mL",
+    "form": "syrup",
+    "dosage": "2 tsp TDS"
+   },
+   {
+    "name": "Ambroxol",
+    "strength": "30mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/03.png",
+  "items": [
+   {
+    "name": "Amoxicillin-clavulanate",
+    "strength": "625mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Enalapril",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Cyproheptadine",
+    "strength": "4mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Rosuvastatin",
+    "strength": "10mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/04.png",
+  "items": [
+   {
+    "name": "Levetiracetam",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Sevelamer",
+    "strength": "800mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Glibenclamide",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Finasteride",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/05.png",
+  "items": [
+   {
+    "name": "Hydrocortisone",
+    "strength": "100mg",
+    "form": "injection",
+    "dosage": "as advised"
+   },
+   {
+    "name": "Loperamide",
+    "strength": "2mg",
+    "form": "capsule",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Simvastatin",
+    "strength": "20mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Famotidine",
+    "strength": "20mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/06.png",
+  "items": [
+   {
+    "name": "Ethambutol",
+    "strength": "400mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Insulin regular",
+    "strength": "100IU/mL",
+    "form": "injection",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Budesonide",
+    "strength": "200mcg",
+    "form": "inhaler",
+    "dosage": "2 puffs BD"
+   },
+   {
+    "name": "Loratadine",
+    "strength": "10mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/07.png",
+  "items": [
+   {
+    "name": "Carbimazole",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Artemether-lumefantrine",
+    "strength": "20/120mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Celecoxib",
+    "strength": "200mg",
+    "form": "capsule",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Co-trimoxazole",
+    "strength": "480mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/08.png",
+  "items": [
+   {
+    "name": "Nifedipine",
+    "strength": "30mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Tacrolimus",
+    "strength": "1mg",
+    "form": "capsule",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Enoxaparin",
+    "strength": "40mg",
+    "form": "injection",
+    "dosage": "as advised"
+   },
+   {
+    "name": "Diclofenac",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "1+0+1 P/c"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/09.png",
+  "items": [
+   {
+    "name": "Carbamazepine",
+    "strength": "200mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Gliclazide",
+    "strength": "80mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Ursodeoxycholic acid",
+    "strength": "250mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Amlodipine",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/10.png",
+  "items": [
+   {
+    "name": "Domperidone",
+    "strength": "10mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Mercaptopurine",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Paracetamol",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Terbinafine",
+    "strength": "250mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/11.png",
+  "items": [
+   {
+    "name": "Methylcobalamin",
+    "strength": "500mcg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Tamoxifen",
+    "strength": "20mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   },
+   {
+    "name": "Paroxetine",
+    "strength": "20mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Norethisterone",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/12.png",
+  "items": [
+   {
+    "name": "Prochlorperazine",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Tizanidine",
+    "strength": "2mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Tranexamic acid",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Temozolomide",
+    "strength": "100mg",
+    "form": "capsule",
+    "dosage": "1+0+1 p/c"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/13.png",
+  "items": [
+   {
+    "name": "Capecitabine",
+    "strength": "500mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Acyclovir",
+    "strength": "400mg",
+    "form": "tablet",
+    "dosage": "1+0+1 P/c"
+   },
+   {
+    "name": "Sitagliptin",
+    "strength": "100mg",
+    "form": "tablet",
+    "dosage": "0+0+1"
+   },
+   {
+    "name": "Dolutegravir-lamivudine-tenofovir",
+    "strength": "50/300/300mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   }
+  ],
+  "shared": "x 5 days"
+ },
+ {
+  "file": "filled5/14.png",
+  "items": [
+   {
+    "name": "Olanzapine",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "1+0+1 p/c"
+   },
+   {
+    "name": "Diazepam",
+    "strength": "5mg",
+    "form": "tablet",
+    "dosage": "1+0+1"
+   },
+   {
+    "name": "Metoprolol",
+    "strength": "50mg",
+    "form": "tablet",
+    "dosage": "1+1+1"
+   },
+   {
+    "name": "Lisinopril",
+    "strength": "10mg",
+    "form": "tablet",
+    "dosage": "1+0+0"
+   }
+  ],
+  "shared": "x 5 days"
+ }
+]

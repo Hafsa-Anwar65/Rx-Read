@@ -1,0 +1,13 @@
+.env
+__pycache__/
+.pytest_cache/
+.vercel/
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins*
+mobile/android/local.properties
+mobile/android/.gradle/
+backend/eval/report.json
+*.pyc
+.venv/
+venv/

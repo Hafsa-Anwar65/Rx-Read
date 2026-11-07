@@ -1,0 +1,220 @@
+"""Measure how accurately RxRead reads the sample prescriptions.
+
+eval/labels.json holds the correct answer for every sample photo (read by hand).
+This script runs each photo through the real pipeline and compares.
+
+  # real test: Gemini reads the photos (needs GEMINI_API_KEY)
+  python eval/run_eval.py --images "../../Samples (Training)"
+
+  # offline check of everything AFTER the AI (rules, database, translations):
+  # pretends Gemini read every line perfectly. No API key needed.
+  python eval/run_eval.py --oracle
+
+  Options: --model gemini-3.5-flash   --only filled2   --report eval/report.json
+
+A medicine counts as correct when the name, the times of day, "when needed",
+food timing and number of days all match. Run it after every prompt or
+database change to see if accuracy went up or down.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+
+from pipeline.graph import run_scan            # noqa: E402
+from pipeline.llm import FakeLLM, GeminiLLM    # noqa: E402
+from pipeline.retriever import normalise       # noqa: E402
+from pipeline.schemas import RawItem           # noqa: E402
+
+SLOT_NAMES = ("morning", "afternoon", "night")
+
+
+# ------------------------------------------------ expected answer (independent of dosing.py)
+
+def expected(item: dict, shared: str) -> dict:
+    d = item["dosage"].lower()
+    slots, when_needed = [], False
+    m = re.search(r"(\d)\s*\+\s*(\d)\s*\+\s*(\d)", d)
+    if m:
+        slots = [s for s, v in zip(SLOT_NAMES, m.groups()) if v != "0"]
+    elif "bd" in d.split():
+        slots = ["morning", "night"]
+    elif "tds" in d.split():
+        slots = ["morning", "afternoon", "night"]
+    if "sos" in d.split():
+        when_needed = True
+    food = "after" if re.search(r"\bp\s*/\s*c\b|\bpc\b", d) else "before" if re.search(r"\ba\s*/\s*c\b|\bac\b", d) else None
+    days_m = re.search(r"(\d+)\s*days?", shared or "")
+    days = int(days_m.group(1)) if days_m and (slots or when_needed) else None
+    return {"name": item["name"], "slots": slots, "when_needed": when_needed, "food": food, "days": days}
+
+
+def _same_name(a: str, b: str) -> bool:
+    na, nb = normalise(a).replace("-", " "), normalise(b).replace("-", " ")
+    return na == nb or na.split(" (")[0] == nb
+
+
+def compare(exp: dict, got) -> list[str]:
+    """Returns the list of mistakes (empty = correct)."""
+    errors = []
+    if not got.match.matched or not _same_name(got.name, exp["name"]):
+        errors.append(f'name: got "{got.name}"{"" if got.match.matched else " (not recognised)"}')
+    if got.schedule.slots() != exp["slots"]:
+        errors.append(f"times: got {got.schedule.slots()} expected {exp['slots']}")
+    if got.schedule.when_needed != exp["when_needed"]:
+        errors.append("when-needed mismatch")
+    if exp["food"] and got.food != exp["food"]:
+        errors.append(f"food: got {got.food} expected {exp['food']}")
+    if exp["days"] is not None and got.duration_days != exp["days"]:
+        errors.append(f"days: got {got.duration_days} expected {exp['days']}")
+    return errors
+
+
+# ------------------------------------------------ oracle: perfect transcription
+
+def oracle_llm(sample: dict) -> FakeLLM:
+    items = [
+        RawItem(raw_text=f"{i['name']} {i['strength']} {i['dosage']}", name_guess=i["name"], strength=i["strength"],
+                form=i["form"], dosage_as_written=i["dosage"], legibility="high")
+        for i in sample["items"]
+    ]
+    return FakeLLM(items=items, shared_dosage=sample["shared"])
+
+
+def blank_image() -> bytes:
+    import cv2
+    import numpy as np
+    return cv2.imencode(".jpg", np.full((600, 450, 3), 255, np.uint8))[1].tobytes()
+
+
+def _hint(error: str) -> str:
+    e = error.lower()
+    if "api key" in e or "api_key" in e or "401" in e or "403" in e or "permission" in e:
+        return "  -> The API key is wrong or not allowed. Make a new one at aistudio.google.com and set GEMINI_API_KEY."
+    if "404" in e or "not found" in e or "not supported" in e:
+        return ("  -> This model name isn't available for your key. Try: --model gemini-3.6-flash "
+                "(or set GEMINI_MODEL).")
+    if "429" in e or "resource_exhausted" in e or "quota" in e:
+        return "  -> Rate limit / quota. Wait a minute, or use --delay 15."
+    if "connect" in e or "network" in e or "ssl" in e:
+        return "  -> No connection to Google. Check the internet / VPN."
+    return "  -> Run: pip install -U google-genai   then try again."
+
+
+# ------------------------------------------------ main
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--images", default=str(HERE.parent.parent.parent / "Samples (Training)"),
+                    help="folder with the sample photos (sub-folders as in labels.json)")
+    ap.add_argument("--labels", default=str(HERE / "labels.json"))
+    ap.add_argument("--oracle", action="store_true", help="skip Gemini: assume every line was read perfectly")
+    ap.add_argument("--model", default=None, help="Gemini model, e.g. gemini-3.5-flash")
+    ap.add_argument("--only", default="", help="only files whose path contains this text")
+    ap.add_argument("--report", default=str(HERE / "report.json"))
+    ap.add_argument("--delay", type=float, default=4.0,
+                    help="seconds to wait between photos (free Gemini keys allow only a few requests a minute)")
+    args = ap.parse_args()
+
+    samples = [s for s in json.loads(Path(args.labels).read_text(encoding="utf-8")) if args.only in s["file"]]
+    if args.oracle:
+        llm = None
+    else:
+        try:
+            llm = GeminiLLM(model=args.model)
+        except RuntimeError as exc:
+            print(f"ERROR: {exc}.\n  Windows (cmd):        set GEMINI_API_KEY=your-key\n"
+                  "  Windows (PowerShell): $env:GEMINI_API_KEY=\"your-key\"\n"
+                  "  Or test without AI:   python eval/run_eval.py --oracle")
+            return 1
+        except ImportError:
+            print("ERROR: google-genai is not installed. Run: pip install -r requirements.txt")
+            return 1
+        if not Path(args.images).exists():
+            print(f"ERROR: photo folder not found: {args.images}\n"
+                  '  Pass it with --images "path\\to\\Samples (Training)"')
+            return 1
+    print(f"{len(samples)} prescriptions, mode = {'oracle (no AI)' if args.oracle else 'Gemini ' + llm.model}\n")
+
+    total = correct = needs_review_ok = 0
+    report = []
+    t0 = time.time()
+    errors_in_a_row: list[str] = []
+    for n, s in enumerate(samples):
+        if n and not args.oracle and args.delay:
+            time.sleep(args.delay)
+        if args.oracle:
+            resp = run_scan(blank_image(), oracle_llm(s))
+        else:
+            path = Path(args.images) / s["file"]
+            if not path.exists():
+                print(f"  ! missing {path}")
+                continue
+            try:
+                resp = run_scan(path.read_bytes(), llm)
+            except KeyboardInterrupt:
+                print("\nStopped. Partial results are in the report.")
+                break
+            except Exception as exc:   # keep going, count as all wrong
+                error = f"{type(exc).__name__}: {str(exc)[:500]}"
+                print(f"  ! {s['file']}: {error}")
+                resp = None
+                errors_in_a_row.append(error)
+                if len(errors_in_a_row) >= 2 and len(set(errors_in_a_row[-2:])) == 1:
+                    print("\nSTOPPED: the same error twice in a row, so it's a setup problem, not accuracy:\n  "
+                          + error + "\n" + _hint(error))
+                    report.append({"file": s["file"], "error": error, "items": []})
+                    Path(args.report).write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+                    return 1
+            else:
+                errors_in_a_row.clear()
+
+        got_meds = list(resp.medicines) if resp and resp.ok else []
+        rows = []
+        for idx, item in enumerate(s["items"]):
+            exp = expected(item, s["shared"])
+            # pair by name first, then by position
+            got = next((g for g in got_meds if _same_name(g.name, exp["name"])), None)
+            if got is None and idx < len(got_meds):
+                got = got_meds[idx]
+            errors = ["missing: medicine not returned"] if got is None else compare(exp, got)
+            ok = not errors
+            total += 1
+            correct += ok
+            # an error is "caught" if the app at least asked the patient to check that item
+            caught = ok or (got is not None and got.confidence != "high")
+            needs_review_ok += caught
+            rows.append({"expected": exp["name"], "got": got.name if got else None, "ok": ok,
+                         "flagged_for_review": bool(got and got.confidence != "high"), "errors": errors})
+        extra = len(got_meds) - len(s["items"])
+        n_ok = sum(r["ok"] for r in rows)
+        mark = "OK " if n_ok == len(rows) and extra <= 0 else "ERR"
+        print(f"{mark} {s['file']:<22} {n_ok}/{len(rows)}" + (f"  (+{extra} extra)" if extra > 0 else ""))
+        for r in rows:
+            if not r["ok"]:
+                print(f"      {r['expected']:<34} {'; '.join(r['errors'])}"
+                      f"{'' if r['flagged_for_review'] else '   <-- NOT flagged'}")
+        report.append({"file": s["file"], "attempts": resp.attempts if resp else 0,
+                       "error": errors_in_a_row[-1] if (resp is None and errors_in_a_row) else None, "items": rows})
+        Path(args.report).write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+
+    secs = time.time() - t0
+    print(f"\nMedicines fully correct : {correct}/{total} = {100 * correct / max(total, 1):.1f}%")
+    print(f"Correct or flagged      : {needs_review_ok}/{total} = {100 * needs_review_ok / max(total, 1):.1f}%"
+          "   (wrong items the app asked the patient to check)")
+    print(f"Time                    : {secs:.0f}s ({secs / max(len(samples), 1):.1f}s per prescription)")
+    Path(args.report).write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"Details saved to {args.report}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
