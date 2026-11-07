@@ -4,7 +4,7 @@ eval/labels.json holds the correct answer for every sample photo (read by hand).
 This script runs each photo through the real pipeline and compares.
 
   # real test: Gemini reads the photos (needs GEMINI_API_KEY)
-  python eval/run_eval.py --images "../../Samples (Training)"
+  python eval/run_eval.py                 # uses the 20 photos in eval/samples
 
   # offline check of everything AFTER the AI (rules, database, translations):
   # pretends Gemini read every line perfectly. No API key needed.
@@ -121,7 +121,8 @@ def _hint(error: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--images", default=str(HERE.parent.parent.parent / "Samples (Training)"),
+    default_images = HERE / "samples" if (HERE / "samples").exists() else HERE.parent.parent.parent / "Samples (Training)"
+    ap.add_argument("--images", default=str(default_images),
                     help="folder with the sample photos (sub-folders as in labels.json)")
     ap.add_argument("--labels", default=str(HERE / "labels.json"))
     ap.add_argument("--oracle", action="store_true", help="skip Gemini: assume every line was read perfectly")
