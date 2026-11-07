@@ -1,73 +1,146 @@
 # RxRead
 
-Snap a prescription → AI reads it → schedule in English / Roman Urdu / Urdu → dose reminders.
-
 *Your prescription, explained. Your doses, remembered.*
+
+Snap a photo of a handwritten prescription. RxRead reads it, checks every medicine against a real
+database, explains the schedule in **English, Roman Urdu and Urdu**, asks for anything the doctor
+didn't write, puts every dose in the calendar and tracks which doses were taken.
+
+Built at GDG Karachi DevFest 2026.
+
+```
+photo ─► read ─► verify ─► review ─► ask missing days ─► calendar + reminders ─► dose tracker
+```
+
+## Features
+
+| | |
+|---|---|
+| 📷 **Reads handwriting** | The AI (Grok or Gemini) transcribes each line; OpenCV cleans the photo first and a stronger pass retries unclear prescriptions |
+| 💊 **Brand or generic names** | *Panadol* or *Paracetamol*, *Brufen* or *Ibuprofen*: 221 medicines with common misspellings |
+| 🔢 **Dosing shorthand** | `1+0+1`, `BD`, `TDS`, `QID`, `HS`, `SOS`, `AC/PC`, `p/c`, `x 5/7`, `2/52`, `2 puffs BD`, `apply BD`, "as advised" |
+| 🗣️ **3 languages** | Every instruction in English, Roman Urdu and Urdu, generated from the schedule so the words always match the reminders |
+| ❓ **Asks what's missing** | No number of days written? The app asks: *"Panadol kitne din leni hai?"* |
+| 📅 **Calendar** | One `.ics` file adds every dose, with an alarm, for exactly the right number of days |
+| ✅ **Dose tracker** | Taken / skipped / missed, % taken, streaks, doses left, 7-day history |
+| ⚠️ **Safety flags** | Two painkillers of the same type, methotrexate written daily, a medicine listed twice, drowsy medicines |
+| 🔒 **Private** | The dose log stays on the phone; the server stores nothing |
+
+## Project structure
 
 ```
 rxread/
-├── backend/         FastAPI + LangGraph accuracy pipeline (deploy to Vercel)
-├── mobile/          Flutter app (Android)
-└── data_cleaning/   Python script that builds the medicine database
+├── backend/               FastAPI API (Vercel)                       Person 3
+│   ├── app.py             endpoints
+│   ├── pipeline/
+│   │   ├── graph.py       the LangGraph pipeline (below)
+│   │   ├── llm.py         AI calls: Grok or Gemini (+ retries, few-shot examples)
+│   │   ├── preprocess.py  OpenCV image cleanup
+│   │   ├── dosing.py      rule-based parser for dosing codes
+│   │   ├── retriever.py   fuzzy search in the medicine database
+│   │   ├── safety.py      prescription-level safety flags
+│   │   ├── translate.py   English / Roman Urdu / Urdu instructions
+│   │   ├── calendar_ics.py  calendar file + Google Calendar links
+│   │   └── tracker.py     dose tracker
+│   ├── data/medicines.json
+│   ├── eval/              accuracy test on 53 sample prescriptions
+│   └── tests/             69 automated tests
+├── mobile/                Flutter app (Android)                      Persons 2 & 4
+└── data_cleaning/         builds medicines.json from a CSV           Person 5
 ```
 
 ## How accuracy works
 
 ```
-photo ─► OpenCV cleanup ─► Gemini transcribes ─► rules parse dosing codes ─► fuzzy search in medicine DB
+photo ─► OpenCV cleanup ─► AI transcribes ─► rules parse dosing codes ─► fuzzy search in medicine DB
                 ▲                                                                       │
                 │                                                          AI picks from real candidates only
                 │                                                                       │
-                └──── retry once with stronger image pass ◄── any item low confidence? ◄─ validate + flag
+                └──── retry once with stronger image pass ◄── any item low confidence? ◄─ validate + safety flags
                                                                                         │
                                                           user checks flagged items ─► reminders
 ```
 
 | Layer | What it guarantees |
 |---|---|
-| Rules, not AI, for dosing codes | `1+0+1`, `BD`, `TDS`, `HS`, `SOS`, `AC/PC`, `x5/7` always mean the same thing |
+| Rules, not AI, for dosing codes | `1+0+1`, `BD`, `TDS`, `SOS`, `p/c`, `x 5 days` always mean the same thing |
 | AI cross-check | If the AI's reading of the timing disagrees with the rules, the item is flagged |
 | Medicine database | The app never shows a medicine name that isn't in the list |
 | Verifier can only pick candidates | Misread names are matched to real medicines or marked "not recognised" |
-| Template translations | Urdu text always matches the reminders that are scheduled |
-| Confidence + flags | Anything uncertain says "Please check" / "Confirm with pharmacist" |
+| Template translations | The Urdu text always matches the reminders that are scheduled |
+| Safety checks | Risky combinations get "Confirm with your pharmacist" |
+| Confidence + flags | Anything uncertain says "Please check" |
 | Review screen | Reminders can't start until every flagged item is checked, fixed or removed |
+
+**Tested:** with the 221-medicine database, 583 deliberately misspelled names (*Nfedipine*, *Temozolamide*, …)
+were never matched to the wrong medicine. Each one was either matched correctly or sent to the AI
+verifier with the right answer among the candidates.
+
+---
 
 ## 1. Backend (Person 3)
 
 ```bash
 cd backend
 pip install -r requirements.txt
-export GEMINI_API_KEY=...            # from aistudio.google.com
+copy .env.example .env               # then put your key in .env (Grok or Gemini)
 uvicorn app:app --reload --host 0.0.0.0 --port 8000
-python -m pytest -q                  # 31 tests, no API key needed
+python -m pytest -q                  # 69 tests, no API key needed
 ```
 
 Try it: open `http://localhost:8000/demo`, or
 `curl -F "file=@prescription.jpg" http://localhost:8000/scan`
 
 **Deploy to Vercel:** push the repo to GitHub → vercel.com/new → import → **Root Directory = `backend`** →
-add environment variable `GEMINI_API_KEY` → Deploy → open `https://<your-app>.vercel.app/health`.
-
-`GEMINI_MODEL` (optional env var) switches the model without code changes. Default: `gemini-3.5-flash`.
+add environment variables `LLM_PROVIDER` + `XAI_API_KEY` (or `GEMINI_API_KEY`) → Deploy → open `https://<your-app>.vercel.app/health`.
 
 **Backup:** run locally and `ngrok http 8000`, then point the app at the ngrok URL.
 
-### Measuring accuracy on the sample prescriptions
+### AI model
+
+Two providers are built in. Choose one in `backend/.env` (copy `.env.example` to `.env`):
+
+| Env variable | Default | |
+|---|---|---|
+| `LLM_PROVIDER` | whichever key is set | `grok` or `gemini` |
+| `XAI_API_KEY` | | Grok key from console.x.ai (starts with `xai-`) |
+| `GROK_MODEL` | `grok-4.7` | any Grok model that reads images, e.g. `grok-4.6` |
+| `GEMINI_API_KEY` | | Gemini key from aistudio.google.com (starts with `AIza`) |
+| `GEMINI_MODEL` | `gemini-3.5-flash` | `gemma-4-31b-it` also works |
+| `GEMINI_FEW_SHOT` | `0` | `1` = show the AI 2 worked example prescriptions first (works for both providers) |
+
+Rate limits and short server errors are retried automatically (after 2 s and 6 s). Scanning the same
+photo again returns the cached answer instantly with no extra AI call. `/health` shows which provider is active.
+
+Compare providers and models on the samples before choosing:
+
+```bash
+python eval/run_eval.py --only filled2 --provider grok
+python eval/run_eval.py --only filled2 --provider gemini
+python eval/run_eval.py --only filled2 --provider grok --few-shot
+```
+
+### Measuring accuracy
 
 `backend/eval/labels.json` has the correct answer for all 53 photos in `Samples (Training)` (191 medicines).
-`eval/run_eval.py` runs every photo through the real pipeline and prints what was read wrong:
 
 ```bash
 cd backend
-python eval/run_eval.py                 # Gemini reads the photos (needs GEMINI_API_KEY)
+python eval/run_eval.py                 # the AI reads the photos (needs a key in .env)
 python eval/run_eval.py --only filled2  # just one folder
 python eval/run_eval.py --oracle        # no AI: checks rules + database + translations only
+python eval/run_eval.py --images "D:\path\to\Samples (Training)" --delay 10
 ```
 
-It reports "fully correct" (name, times, when-needed, food, days all right) and "correct or flagged"
-(mistakes the app at least asked the patient to check). Run it after every prompt or database change.
-To add a new sample, put the photo in `Samples (Training)` and add its answer to `labels.json`.
+It prints every mistake and two scores: **fully correct** (name, times, when-needed, food and days all
+right) and **correct or flagged** (mistakes the app at least asked the patient to check). The details are
+saved to `eval/report.json`. If the same error happens twice in a row (wrong key, unknown model, quota),
+it stops and says how to fix it. With perfect reading (`--oracle`) the pipeline gets **191/191**.
+
+Run it after every prompt or database change. To add a sample, put the photo in `Samples (Training)`
+and its answer in `labels.json`.
+
+---
 
 ## 2. Mobile app (Persons 2 & 4)
 
@@ -83,9 +156,21 @@ Build an APK to install on phones: `flutter build apk --dart-define=API_BASE=htt
 
 Do this in the **first 30 minutes**. Gradle's first build is slow.
 
-**Screens:** Home (scan / gallery / 🧪 sample) → Review (check flagged items, change name, read aloud) → Schedule (morning/afternoon/evening/night, reminders switch, Add to Calendar, ⋮ → test reminder in 1 minute).
+**Screens:** Home (scan / gallery / 🧪 sample) → Review (check flagged items, change name, read aloud) →
+Schedule (morning/afternoon/evening/night, reminders switch, Add to Calendar, ⋮ → test reminder in 1 minute).
 
 Reminder times are in `lib/config.dart` (`slotTimes`).
+
+### To connect (new backend features)
+
+| Feature | What the app does |
+|---|---|
+| Ask for days | If a medicine has `ask_duration: true`, show its `duration_question` and a number input, then put the answer in `duration_days` |
+| Calendar | Send the checked medicines to `POST /schedule.ics`, save the file and open it: every dose is added at once |
+| Tracker | Save every **Taken** / **Skip** tap on the phone, send the log to `POST /tracker/summary`, show the result |
+| Safety flags | Already shown: they arrive in each medicine's `flags` list |
+
+---
 
 ## 3. Medicine database (Person 5)
 
@@ -95,8 +180,11 @@ Add rows to `data_cleaning/raw_medicines.csv` (brand, generic, category, purpose
 cd data_cleaning && python clean_medicines.py
 ```
 
-It fixes casing, strips strengths ("Brufen 400mg" → "Brufen", kept as an alias), merges duplicates and writes `backend/data/medicines.json`.
-Common misspellings doctors use can go in `aliases` (separated by `;`).
+It fixes casing, strips strengths ("Brufen 400mg" → "Brufen", kept as an alias), merges duplicates and
+writes `backend/data/medicines.json`. Misspellings doctors use go in `aliases` (separated by `;`).
+Every generic name is searchable automatically, and "Diclofenac sodium" also matches plain "Diclofenac".
+
+---
 
 ## API
 
@@ -106,43 +194,33 @@ Common misspellings doctors use can go in `aliases` (separated by `;`).
 | POST | `/scan` | Multipart `file` (photo, max 4 MB) → verified medicines |
 | GET | `/demo` | Same response from built-in sample data, no AI key needed |
 | GET | `/medicines/search?q=` | Search the medicine list (used by "Change name") |
-| POST | `/schedule` | Checked medicines + days → end dates, instructions with days, `.ics` text and Google Calendar links |
-| POST | `/tracker/summary` | Medicines + the phone's taken/skipped log → today's doses, missed doses, % taken, streaks, history |
-| POST | `/schedule.ics` | Same input, returns the `.ics` file: open it once to add every dose to the calendar |
+| POST | `/schedule` | Checked medicines + days → end dates, instructions with days, `.ics` text, Google Calendar links |
+| POST | `/schedule.ics` | Same input, returns only the `.ics` file |
+| POST | `/tracker/summary` | Medicines + the phone's taken/skipped log → today's doses, missed, % taken, streaks, history |
 
-### Dose tracker
-
-The phone keeps the log (nothing is stored on the server). Every time the patient taps
-**Taken** or **Skip**, the app saves `{"medicine_id", "date", "slot", "status"}` (for an SOS medicine,
-`"slot": "when_needed"`). To show the tracker screen it sends the medicines and the log:
+### `/scan` response (one medicine)
 
 ```json
 {
-  "medicines": [{"id": 0, "name": "Panadol", "dose": "1", "form": "tablet",
-                 "schedule": {"morning": true, "night": true}, "duration_days": 5,
-                 "start_date": "2026-11-08", "created_at": "2026-11-08T14:30:00"}],
-  "log": [{"medicine_id": 0, "date": "2026-11-08", "slot": "night", "status": "taken"}],
-  "timezone": "Asia/Karachi"
+  "id": 0, "name": "Ibuprofen", "generic": "Ibuprofen", "purpose": "Pain and inflammation",
+  "strength": "400mg", "form": "tablet", "dose": "1",
+  "schedule": {"morning": true, "afternoon": false, "evening": false, "night": true, "when_needed": false},
+  "food": "after", "duration_days": 5, "confidence": "medium",
+  "flags": ["More than one of the same type (NSAID painkillers): Ibuprofen, Diclofenac. Confirm with your pharmacist"],
+  "instructions": {"en": "Take 1 tablet in the morning and at night, after food, for 5 days.",
+                   "roman_urdu": "1 goli subah aur raat ko, khanay ke baad, 5 din tak lein.", "urdu": "…"},
+  "ask_duration": false, "duration_question": null
 }
 ```
 
-Each dose comes back as `taken`, `skipped`, `missed` (more than 2 hours late, see `grace_minutes`),
-`due` or `upcoming`, with a `dose_id`. Each medicine gets `adherence_percent`, `streak_days`,
-`doses_left` and `next_dose`. There is also a 7-day `history` for a chart and a `summary` line in
-English / Roman Urdu / Urdu ("Panadol ki raat wali khuraak reh gayi...").
-
-### Switching the AI model
-
-`GEMINI_MODEL=gemma-4-31b-it` also works (Gemma models get the JSON format through the prompt).
-Compare models on the samples before switching: `python eval/run_eval.py --model gemma-4-31b-it`.
-
 ### Asking for the number of days
 
-When the prescription doesn't say for how long, each such medicine comes back with
-`"ask_duration": true` and a `duration_question` in `en` / `roman_urdu` / `urdu`
-(e.g. *"Panadol kitne din leni hai? Prescription par din nahi likhe."*). The top-level
-`ask_duration` is true if any medicine needs it. The app asks the patient, puts the answer
-in `duration_days`, and sends the medicines to `/schedule`:
+When the prescription doesn't say for how long, the medicine comes back with `"ask_duration": true` and a
+`duration_question` in `en` / `roman_urdu` / `urdu` (*"Panadol kitne din leni hai? Prescription par din nahi
+likhe."*). The top-level `ask_duration` is true if any medicine needs it. If "x 5 days" is written once under
+the list, it is applied to every medicine with a "Please check" note.
+
+### Calendar: `POST /schedule`
 
 ```json
 {
@@ -154,15 +232,56 @@ in `duration_days`, and sends the medicines to `/schedule`:
 }
 ```
 
-`start_date`, `timezone` and `slot_times` are optional. Each medicine × time of day becomes one
-repeating event with an alarm, for exactly that many days. "When needed" (SOS) medicines get no
-events. Medicines still sent with `duration_days: 0` repeat daily and are listed in `missing_duration`.
+`start_date`, `timezone` and `slot_times` are optional. Each medicine × time of day becomes one repeating
+event with an alarm, for exactly that many days. A time that has already passed today starts tomorrow.
+"When needed" (SOS) medicines get no events. Medicines still sent with `duration_days: 0` repeat daily
+and are listed in `missing_duration`.
+
+### Dose tracker: `POST /tracker/summary`
+
+The phone keeps the log; nothing is stored on the server. Every **Taken** / **Skip** tap saves
+`{"medicine_id", "date", "slot", "status"}` (for an SOS medicine, `"slot": "when_needed"`).
+
+```json
+{
+  "medicines": [{"id": 0, "name": "Panadol", "dose": "1", "form": "tablet",
+                 "schedule": {"morning": true, "night": true}, "duration_days": 5,
+                 "start_date": "2026-11-08", "created_at": "2026-11-08T14:30:00"}],
+  "log": [{"medicine_id": 0, "date": "2026-11-08", "slot": "night", "status": "taken"}],
+  "timezone": "Asia/Karachi"
+}
+```
+
+Each dose comes back as `taken`, `skipped`, `missed` (more than 2 hours late, see `grace_minutes`), `due`
+or `upcoming`, with a `dose_id`. Each medicine gets `adherence_percent`, `streak_days`, `doses_left`,
+`next_dose` and `as_needed_taken`. There is also a 7-day `history` for a chart and a `summary` line in
+3 languages (*"Panadol ki raat wali khuraak reh gayi. Samajh na aaye to pharmacist se poochein."*).
+
+### Safety flags
+
+Added to `flags`, never changing the schedule:
+
+| Check | Example |
+|---|---|
+| Same type twice | Two NSAID painkillers, two blood thinners, two sleeping/anxiety medicines, two statins, Panadol + Panadol Extra |
+| Weekly-only medicine written daily | Methotrexate `1+1+1` |
+| Listed twice | The same medicine on two lines |
+| Drowsiness (info only) | Alprazolam, tramadol, pregabalin, chlorpheniramine, … |
+
+---
 
 ## Demo-day checklist
 
-- [ ] `/health` shows `"ai_configured": true`
+- [ ] `/health` shows `"ai_configured": true` and the right `ai_provider`
+- [ ] `python eval/run_eval.py --only filled2` run with the real key, score noted for the pitch
 - [ ] APK installed on the demo phone, notifications allowed
 - [ ] Tested on 3+ real prescriptions (names blurred)
 - [ ] "Known good" prescription photo saved on the phone as backup
 - [ ] 🧪 sample button works (backup if the AI is slow)
+- [ ] Calendar file opens on the demo phone
 - [ ] Backup screen recording on a second device
+
+## Disclaimer
+
+RxRead explains what is written on a prescription. It does not give medical advice. Always confirm with
+your doctor or pharmacist, especially for items marked for review.

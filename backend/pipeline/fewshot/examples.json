@@ -1,0 +1,102 @@
+[
+ {
+  "source": "filled2/16.png",
+  "image": "ex1.jpg",
+  "answer": {
+   "is_prescription": true,
+   "shared_dosage_as_written": "x 5 days",
+   "items": [
+    {
+     "raw_text": "Cr Betamethasone 0.1% apply BD",
+     "name_guess": "Betamethasone",
+     "strength": "0.1%",
+     "form": "cream",
+     "dosage_as_written": "apply BD",
+     "ai_dose_quantity": "1",
+     "ai_morning": true,
+     "ai_afternoon": false,
+     "ai_evening": false,
+     "ai_night": true,
+     "ai_when_needed": false,
+     "ai_food": "unknown",
+     "ai_duration_days": 0,
+     "legibility": "high"
+    },
+    {
+     "raw_text": "Oint Mupirocin 2% apply BD",
+     "name_guess": "Mupirocin",
+     "strength": "2%",
+     "form": "cream",
+     "dosage_as_written": "apply BD",
+     "ai_dose_quantity": "1",
+     "ai_morning": true,
+     "ai_afternoon": false,
+     "ai_evening": false,
+     "ai_night": true,
+     "ai_when_needed": false,
+     "ai_food": "unknown",
+     "ai_duration_days": 0,
+     "legibility": "high"
+    }
+   ]
+  }
+ },
+ {
+  "source": "filled3/04.png",
+  "image": "ex2.jpg",
+  "answer": {
+   "is_prescription": true,
+   "shared_dosage_as_written": "x 5 days",
+   "items": [
+    {
+     "raw_text": "Tab Dolutegravir-lamivudine-tenofovir 50/300/300mg 1+0+1 p/c",
+     "name_guess": "Dolutegravir-lamivudine-tenofovir",
+     "strength": "50/300/300mg",
+     "form": "tablet",
+     "dosage_as_written": "1+0+1 p/c",
+     "ai_dose_quantity": "1",
+     "ai_morning": true,
+     "ai_afternoon": false,
+     "ai_evening": false,
+     "ai_night": true,
+     "ai_when_needed": false,
+     "ai_food": "after",
+     "ai_duration_days": 0,
+     "legibility": "high"
+    },
+    {
+     "raw_text": "Tab Efavirenz 600mg 1+0+1 P/c",
+     "name_guess": "Efavirenz",
+     "strength": "600mg",
+     "form": "tablet",
+     "dosage_as_written": "1+0+1 P/c",
+     "ai_dose_quantity": "1",
+     "ai_morning": true,
+     "ai_afternoon": false,
+     "ai_evening": false,
+     "ai_night": true,
+     "ai_when_needed": false,
+     "ai_food": "after",
+     "ai_duration_days": 0,
+     "legibility": "high"
+    },
+    {
+     "raw_text": "Tab Zidovudine 300mg 1+1+1",
+     "name_guess": "Zidovudine",
+     "strength": "300mg",
+     "form": "tablet",
+     "dosage_as_written": "1+1+1",
+     "ai_dose_quantity": "1",
+     "ai_morning": true,
+     "ai_afternoon": true,
+     "ai_evening": false,
+     "ai_night": true,
+     "ai_when_needed": false,
+     "ai_food": "unknown",
+     "ai_duration_days": 0,
+     "legibility": "high"
+    }
+   ]
+  }
+ }
+]

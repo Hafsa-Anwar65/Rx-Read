@@ -25,8 +25,12 @@ import numpy as np
 from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from pipeline.graph import run_scan
-from pipeline.llm import FakeLLM, GeminiLLM
+from pipeline.env import load_env
+
+load_env()   # backend/.env for local runs (GEMINI_API_KEY, GEMINI_MODEL)
+
+from pipeline.graph import run_scan  # noqa: E402
+from pipeline.llm import FakeLLM, ai_configured, make_llm, provider_name
 from pipeline.retriever import get_index
 from pipeline.calendar_ics import build_schedule
 from pipeline.tracker import TrackerRequest, TrackerResponse, build_tracker
@@ -40,18 +44,18 @@ ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp", "image/heic", "image/h
 app = FastAPI(title="RxRead API", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-_llm: GeminiLLM | None = None
+_llm = None
 
 # Same photo uploaded again (retake on stage, double tap) -> same answer instantly, no extra AI cost.
 _CACHE: OrderedDict[str, ScanResponse] = OrderedDict()
 _CACHE_SIZE = 64
 
 
-def get_llm() -> GeminiLLM:
+def get_llm():
     global _llm
     if _llm is None:
         try:
-            _llm = GeminiLLM()
+            _llm = make_llm()
         except RuntimeError as exc:
             raise HTTPException(status_code=503, detail=f"AI is not configured on the server: {exc}") from exc
     return _llm
@@ -62,7 +66,8 @@ def get_llm() -> GeminiLLM:
 def health():
     return {
         "status": "ok",
-        "ai_configured": bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")),
+        "ai_configured": ai_configured(),
+        "ai_provider": provider_name(),
         "medicines_loaded": len(get_index().medicines),
     }
 

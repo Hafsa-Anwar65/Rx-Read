@@ -493,3 +493,102 @@ def test_gemma_reply_without_json_mode_is_parsed():
     from pipeline.schemas import ExtractResult
     reply = type("R", (), {"parsed": None, "text": '```json\n{"is_prescription": true, "items": []}\n```'})()
     assert _parse(reply, ExtractResult).is_prescription
+
+
+def test_env_file_loading(tmp_path, monkeypatch):
+    from pipeline.env import load_env
+    monkeypatch.delenv("RXREAD_TEST_KEY", raising=False)
+    monkeypatch.delenv("RXREAD_PLACEHOLDER", raising=False)
+    f = tmp_path / ".env"
+    f.write_text('# comment\nRXREAD_TEST_KEY="abc123"\nRXREAD_PLACEHOLDER=paste-your-key-here\n', encoding="utf-8")
+    load_env(f)
+    import os
+    assert os.environ["RXREAD_TEST_KEY"] == "abc123" and "RXREAD_PLACEHOLDER" not in os.environ
+
+
+def test_few_shot_examples_are_valid_and_sent(monkeypatch):
+    from pipeline import llm as llm_mod
+    from pipeline.schemas import ExtractResult
+    examples = llm_mod.load_examples()
+    assert len(examples) == 2 and all(ex["bytes"][:2] == b"\xff\xd8" for ex in examples)
+    for ex in examples:
+        ExtractResult.model_validate_json(ex["answer_json"])
+
+    sent = {}
+    g = llm_mod.GeminiLLM.__new__(llm_mod.GeminiLLM)
+    g.model, g.few_shot = "gemini-x", True
+    g._generate = lambda **kw: sent.update(kw) or type("R", (), {"parsed": ExtractResult(is_prescription=True)})()
+    g.extract(image_bytes(), "image/jpeg")
+    assert len(sent["contents"]) == 7       # 2 x (photo + answer) + intro + photo + prompt
+    monkeypatch.setenv("GEMINI_FEW_SHOT", "1")
+    assert llm_mod.few_shot_enabled()
+
+
+# ------------------------------------------------------------------ Grok provider
+
+def test_provider_choice(monkeypatch):
+    from pipeline.llm import provider_name
+    for k in ("LLM_PROVIDER", "GEMINI_API_KEY", "GOOGLE_API_KEY", "XAI_API_KEY", "GROK_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("XAI_API_KEY", "xai-test")
+    assert provider_name() == "grok"
+    monkeypatch.setenv("GEMINI_API_KEY", "AIza-test")
+    assert provider_name() == "gemini"
+    monkeypatch.setenv("LLM_PROVIDER", "grok")
+    assert provider_name() == "grok"
+
+
+def test_grok_request_and_schema_fallback(monkeypatch):
+    import json as _json
+    from pipeline.llm import GrokLLM
+    g = GrokLLM(api_key="xai-test", model="grok-4.7", few_shot=False)
+    bodies = []
+    answer = {"is_prescription": True, "items": [{"raw_text": "Tab Panadol 1+0+1", "name_guess": "Panadol",
+                                                  "dosage_as_written": "1+0+1", "legibility": "high"}]}
+
+    def fake_post(body):
+        bodies.append(_json.loads(_json.dumps(body)))
+        if "response_format" in body:
+            raise RuntimeError('400 {"error": "response_format json_schema not supported for this model"}')
+        return {"choices": [{"message": {"content": "```json\n" + _json.dumps(answer) + "\n```"}}]}
+
+    g._post = fake_post
+    result = g.extract(image_bytes(), "image/jpeg")
+    assert result.items[0].name_guess == "Panadol"
+    first = bodies[0]["messages"][0]["content"]
+    assert first[0]["type"] == "image_url" and first[0]["image_url"]["url"].startswith("data:image/jpeg;base64,")
+    assert bodies[0]["model"] == "grok-4.7" and "response_format" in bodies[0]
+    assert "response_format" not in bodies[1] and "JSON schema" in bodies[1]["messages"][0]["content"][-1]["text"]
+    assert g._schema_mode is False          # remembered for the next calls
+
+
+def test_full_scan_through_grok(monkeypatch):
+    import json as _json
+    from pipeline.llm import GrokLLM
+    g = GrokLLM(api_key="xai-test", few_shot=False)
+    replies = iter([
+        {"is_prescription": True, "shared_dosage_as_written": "x 5 days", "items": [
+            {"raw_text": "Tab Ibuprofen 400mg 1+0+1 p/c", "name_guess": "Ibuprofen", "strength": "400mg",
+             "form": "tablet", "dosage_as_written": "1+0+1 p/c", "legibility": "high"}]},
+    ])
+    g._post = lambda body: {"choices": [{"message": {"content": _json.dumps(next(replies))}}]}
+    m = run_scan(image_bytes(), g).medicines[0]
+    assert m.name == "Ibuprofen" and m.food == "after" and m.duration_days == 5
+
+
+def test_groq_provider(monkeypatch):
+    import json as _json
+    from pipeline.llm import GroqLLM, make_llm, provider_name
+    for k in ("LLM_PROVIDER", "GEMINI_API_KEY", "XAI_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test")
+    assert provider_name() == "groq"
+    g = make_llm(few_shot=False)
+    assert isinstance(g, GroqLLM) and g.model == "qwen/qwen3.8-27b"
+    sent = []
+    answer = {"is_prescription": True, "items": [{"raw_text": "Tab Panadol 1+0+1", "name_guess": "Panadol",
+                                                  "dosage_as_written": "1+0+1", "legibility": "high"}]}
+    g._post = lambda body: sent.append(body) or {"choices": [{"message": {"content": _json.dumps(answer)}}]}
+    assert g.extract(image_bytes(), "image/jpeg").items[0].name_guess == "Panadol"
+    assert sent[0]["response_format"] == {"type": "json_object"}
+    assert "api.groq.com" in g.base_url and "JSON schema" in sent[0]["messages"][0]["content"][-1]["text"]

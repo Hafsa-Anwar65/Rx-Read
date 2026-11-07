@@ -14,6 +14,8 @@ import json
 import logging
 import os
 import time
+from functools import lru_cache
+from pathlib import Path
 from typing import Protocol
 
 from .schemas import ExtractResult, RawItem, VerifyChoice, VerifyResult
@@ -25,7 +27,17 @@ log = logging.getLogger("rxread.llm")
 # Rate limits and brief server hiccups are retried; anything else fails straight away.
 _TRANSIENT = ("429", "500", "502", "503", "504", "resource_exhausted", "unavailable", "overloaded",
               "deadline", "timeout", "timed out", "internal")
-RETRY_WAITS = [2.0, 6.0]      # seconds; keeps a scan well inside Vercel's 60 s limit
+RETRY_WAITS = [2.0, 6.0, 10.0]   # seconds; the server's own "try again in Xs" is used when longer
+MAX_RETRY_WAIT = 20.0            # keeps a scan inside Vercel's 60 s limit
+
+
+def _retry_after(text: str) -> float:
+    """'Please try again in 2.58s' / 'in 1m3s' -> seconds (capped)."""
+    import re as _re
+    m = _re.search(r"try again in (?:(\d+)m)?([\d.]+)s", text)
+    if not m:
+        return 0.0
+    return min(MAX_RETRY_WAIT, float(m.group(1) or 0) * 60 + float(m.group(2)) + 0.5)
 
 EXTRACT_PROMPT = """You are reading a photo of a medical prescription written by a doctor in Pakistan.
 Your job is to TRANSCRIBE each medicine line accurately. You are not a doctor and must not add,
@@ -81,13 +93,31 @@ Items:
 Return one choice per item."""
 
 
+# ------------------------------------------------------------------ few-shot examples
+
+FEW_SHOT_DIR = Path(__file__).resolve().parent / "fewshot"
+
+
+def few_shot_enabled() -> bool:
+    """GEMINI_FEW_SHOT=1 adds two worked example prescriptions to every scan.
+    Costs ~2 extra images per scan; turn it on only if eval/run_eval.py shows it helps."""
+    return os.environ.get("GEMINI_FEW_SHOT", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+@lru_cache(maxsize=1)
+def load_examples() -> list[dict]:
+    meta = json.loads((FEW_SHOT_DIR / "examples.json").read_text(encoding="utf-8"))
+    return [{"source": m["source"], "bytes": (FEW_SHOT_DIR / m["image"]).read_bytes(),
+             "answer_json": json.dumps(m["answer"], ensure_ascii=False)} for m in meta]
+
+
 class LLM(Protocol):
     def extract(self, image_bytes: bytes, mime_type: str, strict: bool = False) -> ExtractResult: ...
     def verify(self, items: list[dict]) -> VerifyResult: ...
 
 
 class GeminiLLM:
-    def __init__(self, api_key: str | None = None, model: str | None = None):
+    def __init__(self, api_key: str | None = None, model: str | None = None, few_shot: bool | None = None):
         from google import genai  # imported lazily so tests don't need the SDK configured
 
         key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
@@ -95,6 +125,7 @@ class GeminiLLM:
             raise RuntimeError("GEMINI_API_KEY is not set")
         self.client = genai.Client(api_key=key)
         self.model = model or os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
+        self.few_shot = few_shot_enabled() if few_shot is None else few_shot
 
     def _generate(self, **kwargs):
         for wait in [*RETRY_WAITS, None]:
@@ -134,8 +165,14 @@ class GeminiLLM:
         from google.genai import types
 
         prompt = self._prompt(EXTRACT_PROMPT_STRICT if strict else EXTRACT_PROMPT, ExtractResult)
+        contents = []
+        if self.few_shot:   # show worked examples first: photo -> the exact answer we expect
+            for ex in load_examples():
+                contents += [types.Part.from_bytes(data=ex["bytes"], mime_type="image/jpeg"),
+                             "EXAMPLE prescription. The correct answer for it is:\n" + ex["answer_json"]]
+            contents.append("Now read THIS prescription the same way:")
         response = self._generate(
-            contents=[types.Part.from_bytes(data=image_bytes, mime_type=mime_type), prompt],
+            contents=[*contents, types.Part.from_bytes(data=image_bytes, mime_type=mime_type), prompt],
             config=self._config(ExtractResult),
         )
         return _parse(response, ExtractResult)
@@ -162,6 +199,179 @@ def _parse(response, model_cls):
     if start != -1 and end > start:
         text = text[start:end + 1]
     return model_cls.model_validate_json(text)
+
+
+# ------------------------------------------------------------------ Grok (xAI)
+
+XAI_BASE_URL = "https://api.x.ai/v1"
+DEFAULT_GROK_MODEL = "grok-4.7"
+
+
+class _Reply:
+    """Gives a text reply the same shape as a Gemini response, so _parse works for both."""
+
+    def __init__(self, text: str):
+        self.text = text
+        self.parsed = None
+
+
+class GrokLLM:
+    """Same two calls as GeminiLLM, through xAI's OpenAI-compatible chat API (no extra packages)."""
+
+    base_url = XAI_BASE_URL
+    key_envs = ("XAI_API_KEY", "GROK_API_KEY")
+    model_env, default_model = "GROK_MODEL", DEFAULT_GROK_MODEL
+    json_mode = "json_schema"        # json_schema | json_object
+
+    def __init__(self, api_key: str | None = None, model: str | None = None, few_shot: bool | None = None):
+        self.key = api_key or next((os.environ[k] for k in self.key_envs if os.environ.get(k)), None)
+        if not self.key:
+            raise RuntimeError(f"{self.key_envs[0]} is not set")
+        self.model = model or os.environ.get(self.model_env, self.default_model)
+        self.few_shot = few_shot_enabled() if few_shot is None else few_shot
+        self._schema_mode = True     # switched off if the model rejects response_format json_schema
+
+    # -- http
+    def _post(self, body: dict) -> dict:
+        try:
+            from openai import OpenAI  # preferred: Cloudflare in front of Groq blocks plain urllib (403 / 1010)
+        except ImportError:
+            return self._post_urllib(body)
+        import openai
+
+        if not hasattr(self, "_client"):
+            self._client = OpenAI(api_key=self.key, base_url=self.base_url, timeout=50, max_retries=0)
+        try:
+            return self._client.chat.completions.create(**body).model_dump()
+        except openai.APIStatusError as exc:
+            raise RuntimeError(f"{exc.status_code} {str(exc)[:500]}") from exc
+        except openai.APIConnectionError as exc:
+            raise RuntimeError(f"connection timeout {exc}") from exc
+
+    def _post_urllib(self, body: dict) -> dict:
+        import urllib.error
+        import urllib.request
+
+        req = urllib.request.Request(
+            self.base_url + "/chat/completions", data=json.dumps(body).encode("utf-8"), method="POST",
+            # A browser-like User-Agent: Cloudflare in front of some APIs (Groq) blocks Python's default
+            # "Python-urllib" agent with "403 error code: 1010".
+            headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json",
+                     "Accept": "application/json", "User-Agent": "RxRead/1.0 (Mozilla/5.0 compatible)"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=50) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")[:500]
+            raise RuntimeError(f"{exc.code} {detail}") from exc
+
+    def _chat(self, content: list[dict], schema) -> _Reply:
+        body = {"model": self.model, "temperature": 0, "messages": [{"role": "user", "content": content}]}
+        if self.json_mode == "json_object":
+            # JSON mode: valid JSON guaranteed, the shape comes from the schema in the prompt
+            body["response_format"] = {"type": "json_object"}
+            body["messages"][0]["content"] = content + [{"type": "text", "text": _schema_note(schema)}]
+        elif self._schema_mode:
+            body["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": schema.__name__, "schema": schema.model_json_schema(), "strict": False}}
+        for wait in [*RETRY_WAITS, None]:
+            try:
+                data = self._post(body)
+                return _Reply(data["choices"][0]["message"]["content"] or "")
+            except RuntimeError as exc:
+                text = str(exc).lower()
+                if self._schema_mode and text.startswith("400") and ("response_format" in text or "schema" in text):
+                    # model doesn't accept the schema: ask for JSON in the prompt instead
+                    self._schema_mode = False
+                    body.pop("response_format", None)
+                    body["messages"][0]["content"] = content + [{"type": "text", "text": _schema_note(schema)}]
+                    continue
+                if wait is None or not any(t in text for t in _TRANSIENT):
+                    raise
+                wait = max(wait, _retry_after(text))
+                log.warning("%s call failed (%s), retrying in %.0fs", type(self).__name__[:-3], str(exc)[:60], wait)
+                time.sleep(wait)
+        raise RuntimeError("Grok call failed")
+
+    @staticmethod
+    def _image(data: bytes, mime_type: str) -> dict:
+        import base64
+        url = f"data:{mime_type};base64,{base64.b64encode(data).decode('ascii')}"
+        return {"type": "image_url", "image_url": {"url": url, "detail": "high"}}
+
+    def extract(self, image_bytes: bytes, mime_type: str, strict: bool = False) -> ExtractResult:
+        content: list[dict] = []
+        if self.few_shot:
+            for ex in load_examples():
+                content += [self._image(ex["bytes"], "image/jpeg"),
+                            {"type": "text", "text": "EXAMPLE prescription. The correct answer for it is:\n"
+                                                     + ex["answer_json"]}]
+            content.append({"type": "text", "text": "Now read THIS prescription the same way:"})
+        content += [self._image(image_bytes, mime_type),
+                    {"type": "text", "text": EXTRACT_PROMPT_STRICT if strict else EXTRACT_PROMPT}]
+        return _parse(self._chat(content, ExtractResult), ExtractResult)
+
+    def verify(self, items: list[dict]) -> VerifyResult:
+        if not items:
+            return VerifyResult()
+        text = VERIFY_PROMPT.format(items=json.dumps(items, indent=2, ensure_ascii=False))
+        return _parse(self._chat([{"type": "text", "text": text}], VerifyResult), VerifyResult)
+
+
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
+DEFAULT_GROQ_MODEL = "qwen/qwen3.8-27b"
+
+
+class GroqLLM(GrokLLM):
+    """GroqCloud (console.groq.com, keys start with gsk_). Vision model: qwen/qwen3.8-27b, max 3 images/request."""
+
+    base_url = GROQ_BASE_URL
+    key_envs = ("GROQ_API_KEY",)
+    model_env, default_model = "GROQ_MODEL", DEFAULT_GROQ_MODEL
+    json_mode = "json_object"
+
+
+def _schema_note(schema) -> str:
+    return ("Reply with ONLY a JSON object (no markdown, no explanation) that matches this JSON schema:\n"
+            + json.dumps(schema.model_json_schema()))
+
+
+# ------------------------------------------------------------------ choosing the provider
+
+def provider_name() -> str:
+    """LLM_PROVIDER=gemini|grok. If unset: grok when only an xAI key exists, otherwise gemini."""
+    p = os.environ.get("LLM_PROVIDER", "").strip().lower()
+    if p in ("grok", "xai"):
+        return "grok"
+    if p in ("groq", "groqcloud"):
+        return "groq"
+    if p == "gemini":
+        return "gemini"
+    if os.environ.get("GROQ_API_KEY"):
+        return "groq"
+    has_xai = bool(os.environ.get("XAI_API_KEY") or os.environ.get("GROK_API_KEY"))
+    has_gemini = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
+    return "grok" if has_xai and not has_gemini else "gemini"
+
+
+def make_llm(model: str | None = None, few_shot: bool | None = None, provider: str | None = None):
+    name = (provider or provider_name()).lower()
+    if name in ("groq", "groqcloud"):
+        return GroqLLM(model=model, few_shot=few_shot)
+    if name in ("grok", "xai"):
+        key = os.environ.get("XAI_API_KEY") or os.environ.get("GROK_API_KEY") or ""
+        if key.startswith("gsk_"):   # a GroqCloud key under the xAI name: use Groq (easy mix-up: Grok vs Groq)
+            return GroqLLM(api_key=key, model=model if model and not model.startswith("grok") else None,
+                           few_shot=few_shot)
+        return GrokLLM(model=model, few_shot=few_shot)
+    return GeminiLLM(model=model, few_shot=few_shot)
+
+
+def ai_configured() -> bool:
+    keys = {"gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY"), "grok": ("XAI_API_KEY", "GROK_API_KEY"),
+            "groq": ("GROQ_API_KEY",)}[provider_name()]
+    return any(os.environ.get(k) for k in keys)
 
 
 # ------------------------------------------------------------------ fake

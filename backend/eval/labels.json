@@ -33,7 +33,8 @@
     "dosage": "SOS"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "4ab37713e6622a0b260c4d72cdca11ea428cc89327e1593d565632845390e921"
  },
  {
   "file": "filled2/01.png",
@@ -63,7 +64,8 @@
     "dosage": "2 tsp TDS"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "e10330c43a621e4f9dad76f555a930c432aee38fa9418ce048a249131adaab0c"
  },
  {
   "file": "filled2/02.png",
@@ -93,7 +95,8 @@
     "dosage": "1+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "fedf35da801bdd983c4b6b8d162ee34403f7be71287c5ab15ee7a16c5e2d1ed7"
  },
  {
   "file": "filled2/03.png",
@@ -111,7 +114,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "f55c4932c6e6681bbc280fa3791fc49b1b85016d4115c9a2c236d9fc2a221e98"
  },
  {
   "file": "filled2/04.png",
@@ -141,7 +145,8 @@
     "dosage": "1+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "8b192442c1d489b6cd5bfc65898c35acb4568f63b6525190628136037139cecb"
  },
  {
   "file": "filled2/05.png",
@@ -171,7 +176,8 @@
     "dosage": "1+0+1 p/c"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "e905539168330541ab415c7654e9a5de70cd0822883001b1cf65102e43a8ae01"
  },
  {
   "file": "filled3/01.png",
@@ -195,7 +201,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "da6028a278712d742a108422377b0d238be6b8688285e5288919d1d651409311"
  },
  {
   "file": "filled5/01.png",
@@ -225,7 +232,8 @@
     "dosage": "1+0+1 P/c"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "524216a9eb974741c58fbf636c609e7bb210762aaf05ec48e10782a0637400a0"
  },
  {
   "file": "filled2/06.png",
@@ -255,7 +263,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "af4f1da984f824dbf6ae06ca0d8b831a19924d246d30259a491f597041d84beb"
  },
  {
   "file": "filled2/07.png",
@@ -285,7 +294,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "4b5644f3a94ed14fc9283edeba64b11a65a434d6a5e75b7f2d16b21f41e6bfd0"
  },
  {
   "file": "filled2/08.png",
@@ -315,7 +325,8 @@
     "dosage": "1+0+1 p/c"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "87e81b966ff187520afb03804e89e9f0987ab34b274d65f1152a6a9cc6743c28"
  },
  {
   "file": "filled2/09.png",
@@ -345,7 +356,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "34b57c3289e6109c39f4cf96afbd3ebdb9450b8f2a11419c089d525a15eed6dc"
  },
  {
   "file": "filled2/10.png",
@@ -375,7 +387,8 @@
     "dosage": "1+1+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "55fd61f0e49dde38ad591c1b10c1ec31ae3b73096ba9c1fa0d8964b19b4877f3"
  },
  {
   "file": "filled2/11.png",
@@ -405,7 +418,8 @@
     "dosage": "1+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "d4947576eb4157e0f6c4e2e2caac1e3d39619ed96d16e879516e3c77bed8c996"
  },
  {
   "file": "filled2/12.png",
@@ -435,7 +449,8 @@
     "dosage": "1+0+1 P/c"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "70bc15758a3913f07b258f0bfe62abd088b21c2b5e8cb62b6417bbc0e90e6fa7"
  },
  {
   "file": "filled2/13.png",
@@ -465,7 +480,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "79ade8ef32da706dac5b3acd693d76b0c8bb93ec5edd32581446f960c5283a08"
  },
  {
   "file": "filled2/14.png",
@@ -495,7 +511,8 @@
     "dosage": "1+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "c3b57078a31ed9c23cba48cca720024660587230bbae916f1d645cb233d62dd3"
  },
  {
   "file": "filled2/15.png",
@@ -525,7 +542,8 @@
     "dosage": "1+1+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "cef6b3916aadbfba4c24787ae5d0ad0f3348f37effc6fa4c84085aa687a844ab"
  },
  {
   "file": "filled2/16.png",
@@ -543,7 +561,8 @@
     "dosage": "apply BD"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "a1addb74d7971ae9842ac0b23926b2a82d81538035fb627602245d15d0c577b6"
  },
  {
   "file": "filled2/17.png",
@@ -567,7 +586,8 @@
     "dosage": "1+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "ffc9b083e562fb53f9629ef0a1646bbd97e9466686e1d939df4aa49e084e677d"
  },
  {
   "file": "filled2/18.png",
@@ -591,7 +611,8 @@
     "dosage": "1+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "6ef8f431a01b4f6e26be10c23ef66812bdaf7776bcde01056836ab2535988fa5"
  },
  {
   "file": "filled3/02.png",
@@ -615,7 +636,8 @@
     "dosage": "1+1+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "5cd55e3872c11128b3b52a4f2eb77a8245a63d4e3f81e768cc51b88680449453"
  },
  {
   "file": "filled3/03.png",
@@ -639,7 +661,8 @@
     "dosage": "as advised"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "90d2af5f076e76814391e4461f353d889a25c96ce9b9d8b1238c21babdd19a3c"
  },
  {
   "file": "filled3/04.png",
@@ -663,7 +686,8 @@
     "dosage": "1+1+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "318974e0036f0567aa7670bb3989d5d97d54af51482961b04a22c8354788aea1"
  },
  {
   "file": "filled3/05.png",
@@ -687,7 +711,8 @@
     "dosage": "1+1+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "cfe18aa1a00e3ab454eef43edd3cf682fd8e5ba9dea951c493580c8c488158d8"
  },
  {
   "file": "filled3/06.png",
@@ -711,7 +736,8 @@
     "dosage": "1+1+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "458421fdb05aa4f9f329f2a1f278c264d6a312106dd07e9b8e3c6267f90af1a7"
  },
  {
   "file": "filled3/07.png",
@@ -735,7 +761,8 @@
     "dosage": "1+0+0"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "1cde5a0049f4b94be884d3fcd2e4ea5e1cdf088a62a20aab43138e4c2b878ac9"
  },
  {
   "file": "filled3/08.png",
@@ -759,7 +786,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "29f0e10eabdd162688b20c58ed6f8bddff277d53715f52b9fb82eda7b4b424a6"
  },
  {
   "file": "filled3/09.png",
@@ -783,7 +811,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "39cc7691fd9fc31b9bc9d9f3633ad42de6b86d3516e161db1fc40c88bcbcc3f3"
  },
  {
   "file": "filled3/10.png",
@@ -807,7 +836,8 @@
     "dosage": "1+1+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "a371f4275fa335711624ed3259d28386ae6c062893176e1be71d229a7f4b8f70"
  },
  {
   "file": "filled3/11.png",
@@ -831,7 +861,8 @@
     "dosage": "as advised"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "a4feac6957daaea7a453052e2bd53f0e6cb3fe7b1750e120b2ab2488ae1af907"
  },
  {
   "file": "filled3/12.png",
@@ -855,7 +886,8 @@
     "dosage": "as advised"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "3901847a8032809f5b91118257e0e06372870204c3057bf18e92f5709557e2e6"
  },
  {
   "file": "filled3/13.png",
@@ -879,7 +911,8 @@
     "dosage": "as advised"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "c6d27a5f9922e578639964d1d6e3ed278db2f66cdcb273a11ae37eace4ddac17"
  },
  {
   "file": "filled3/14.png",
@@ -903,7 +936,8 @@
     "dosage": "1+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "c5985a027c87c1674974892d0f9e570dfb3b7185d89dfd7c112476790734a1fb"
  },
  {
   "file": "filled3/15.png",
@@ -921,7 +955,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "75ce7936cb712c3a6e1e2572c9be42ff4ac4062bab80cbd77822e6ef9770214c"
  },
  {
   "file": "filled3/16.png",
@@ -951,7 +986,8 @@
     "dosage": "1+0+0"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "23e12e5b57ac50d51a1320d973f6fb21f775266d3bf2f241799361c0cac3478e"
  },
  {
   "file": "filled3/17.png",
@@ -981,7 +1017,8 @@
     "dosage": "1+0+1 p/c"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "5a079fb77361934d8f2fdc0bf9d83141d15b332b84d55d4c181292652c1e81e1"
  },
  {
   "file": "filled3/18.png",
@@ -1011,7 +1048,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "fcd368c4df890dd746395ca68ed415f7d60d301635263f75c1dcca166fa26074"
  },
  {
   "file": "filled3/19.png",
@@ -1041,7 +1079,8 @@
     "dosage": "1+0+0"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "318e17e3015b5b93b2a18a2bec58f4cb255dce4ef04e5a8df8cbdd788c0b0ac9"
  },
  {
   "file": "filled3/20.png",
@@ -1071,7 +1110,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "048cdd9faa399d3bbaaed02754e793aec33ecf3fe6538e113b9a63f31f859cfa"
  },
  {
   "file": "filled5/02.png",
@@ -1101,7 +1141,8 @@
     "dosage": "1+0+1 p/c"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "e22c5843d0ec9b018d1ba8c889989c93d9f369df5667353be017a71302fad9f0"
  },
  {
   "file": "filled5/03.png",
@@ -1131,7 +1172,8 @@
     "dosage": "1+1+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "28f1db6a5abe36ee5958b497f0efde8da3d475028f8aeaf217fe111541564754"
  },
  {
   "file": "filled5/04.png",
@@ -1161,7 +1203,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "89af08c12e720ec4ce51b9976b638a8996c5f196eae2b5c91be57cdb847c8d1a"
  },
  {
   "file": "filled5/05.png",
@@ -1191,7 +1234,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "d75783862c413f14ffa177474381da0bed8df9cf156006332c880b6b2d141830"
  },
  {
   "file": "filled5/06.png",
@@ -1221,7 +1265,8 @@
     "dosage": "1+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "256b438ec571d8ec5a6c8bed7d5d2e1d04742cbdb4d9029c619d8929c2dfc06f"
  },
  {
   "file": "filled5/07.png",
@@ -1251,7 +1296,8 @@
     "dosage": "1+1+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "90a5707c3ba3c24dcc6349a4993b031615de46b4a72aa8628436896c71fc6e4e"
  },
  {
   "file": "filled5/08.png",
@@ -1281,7 +1327,8 @@
     "dosage": "1+0+1 P/c"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "179508669bf5d776b1206cad4aefe2384b1d8a0ccd0cc20de38aee48e4fc2dbe"
  },
  {
   "file": "filled5/09.png",
@@ -1311,7 +1358,8 @@
     "dosage": "1+0+0"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "146244a68d6c6a9811eb1814a307405c0c17f795273fbe53419355a8076852ce"
  },
  {
   "file": "filled5/10.png",
@@ -1341,7 +1389,8 @@
     "dosage": "1+0+0"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "e6a5517838a551812707caface02a50f573d056ead57a221b961b7bbf859ccf1"
  },
  {
   "file": "filled5/11.png",
@@ -1371,7 +1420,8 @@
     "dosage": "0+0+1"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "3533e519a0b5f62113fb7dca45008908b6645f8ae52d70e97e8fcade47cc8501"
  },
  {
   "file": "filled5/12.png",
@@ -1401,7 +1451,8 @@
     "dosage": "1+0+1 p/c"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "b596670290696bd8f844d3b9f2182e10379cc53801597b8de017f601a593ab5f"
  },
  {
   "file": "filled5/13.png",
@@ -1431,7 +1482,8 @@
     "dosage": "1+0+1 p/c"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "2e4a4207ad437c2258177d4e237064c8b244e28db97779745e986de83198f22f"
  },
  {
   "file": "filled5/14.png",
@@ -1461,6 +1513,7 @@
     "dosage": "1+0+0"
    }
   ],
-  "shared": "x 5 days"
+  "shared": "x 5 days",
+  "sha256": "e9f41707f3261a15f205bdc74626f50ec1b1ff77916d4da6f2374d7742f6aa07"
  }
 ]
