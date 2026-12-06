@@ -7,3 +7,5 @@ rapidfuzz>=3.9
 numpy>=1.26
 opencv-python-headless>=4.9
 openai>=1.40
+pillow>=10.0,<13
+pillow-heif>=0.16

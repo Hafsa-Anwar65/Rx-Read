@@ -30,20 +30,42 @@ _FREQ_RULES: list[tuple[re.Pattern, tuple[str, ...]]] = [
     (re.compile(r"\b(bd|bid|twice|two times|12\s*hourly|q12h)\b"), ("morning", "night")),
     (re.compile(r"\b(od|qd|once daily|once a day|daily)\b"), ("morning",)),
 ]
-_NIGHT = re.compile(r"\b(hs|qhs|at bedtime|bedtime|at night|raat)\b")
-_MORNING_HINT = re.compile(r"\b(morning|subah|mane)\b")
-_WHEN_NEEDED = re.compile(r"\b(sos|prn|as needed|when needed|when required|if needed|if required|zaroorat)\b")
+_NIGHT = re.compile(r"\b(hs|qhs|at bedtime|bedtime|at night|raat|rat ko|sotay waqt|sote waqt|sone se pehle)\b|رات|سوتے وقت")
+_MORNING_HINT = re.compile(r"\b(morning|subah|subha|sobah|mane|nashta|nashtay|breakfast)\b|صبح|ناشت")
+
+# Times of day written as words (English, Roman Urdu, Urdu script). Pakistani doctors often write
+# "subah shaam" (= morning + evening) or "صبح دوپہر شام" instead of a code.
+_TIME_WORDS: list[tuple[str, re.Pattern]] = [
+    ("morning", _MORNING_HINT),
+    ("afternoon", re.compile(r"\b(afternoon|noon|lunch|dopahar|dopehar|dupehar|zuhr)\b|دوپہر")),
+    ("evening", re.compile(r"\b(evening|shaam|sham|asr)\b|شام")),
+    ("night", _NIGHT),
+]
+_WEEKLY = re.compile(r"\b(once a week|once weekly|weekly|per week|hafte mein ek|haftay mein ek|1\s*/\s*week)\b|ہفتے میں ایک")
+_ALTERNATE = re.compile(r"\b(alternate days?|alt days?|eod|every other day|ek din chor ke|aik din chor kar)\b")
+_TAPER = re.compile(r"\b(then|phir|thereafter|followed by)\b|پھر")
+_CONTINUE = re.compile(r"^\s*(cont|continue|contd|same)\b")
+_WHEN_NEEDED = re.compile(r"\b(sos|prn|as needed|when needed|when required|if needed|if required|zaroorat|zarurat|dard ho to|bukhar ho to)\b|ضرورت|درد ہو|بخار ہو")
 _STAT = re.compile(r"\bstat\b")
 _AS_ADVISED = re.compile(r"\b(as advised|as directed|as per doctor|as instructed|jaise bataya)\b")
 
-_FOOD_BEFORE = re.compile(r"\b(ac|before (meals?|food|breakfast|eating)|empty stomach|khali pait|khane se pehle|khanay se pehle)\b")
-_FOOD_AFTER = re.compile(r"\b(pc|after (meals?|food|breakfast|eating)|khane ke baad|khanay ke baad)\b")
+_FOOD_BEFORE = re.compile(
+    r"\b(ac|before (meals?|food|breakfast|eating)|empty stomach|khali pait|khaali pait|"
+    r"khan[ae]y?\s*(se|say|sy)\s*pehl[ae]y?|nasht[ae]y?\s*(se|say|sy)\s*pehl[ae]y?)\b|کھانے سے پہلے|خالی پیٹ|ناشتے سے پہلے")
+_FOOD_AFTER = re.compile(
+    r"\b(pc|after (meals?|food|breakfast|eating)|"
+    r"khan[ae]y?\s*(ke|k|kay|ky)\s*ba+d|nasht[ae]y?\s*(ke|k|kay|ky)\s*ba+d)\b|کھانے کے بعد|ناشتے کے بعد")
 _FOOD_WITH = re.compile(r"\b(with (meals?|food))\b")
 
 _QUANTITY = re.compile(
-    rf"({_NUM})\s*(tabs?|tablets?|caps?|capsules?|tsp|teaspoons?|tbsp|spoons?|ml|puffs?|drops?|sachets?)\b",
+    rf"({_NUM})\s*(tabs?|tablets?|caps?|capsules?|tsp|teaspoons?|tbsp|spoons?|ml|puffs?|drops?|sachets?|"
+    r"golia?n?|goli|chamm?ach|chamch|qatr[ae]y?)\b",
     re.IGNORECASE,
 )
+# Roman Urdu / Urdu number words before goli / chammach: "aadhi goli", "do chammach", "ایک گولی"
+_URDU_NUMBERS = [(r"\b(aadhi|adhi|aadha|adha)\b|آدھی|آدھا", "½"), (r"\b(ek|aik|ik)\b|ایک", "1"),
+                 (r"\b(do)\b(?=\s*(goli|golian|chamm?ach|chamch|qatr))|دو(?=\s)", "2"),
+                 (r"\b(teen)\b|تین", "3")]
 
 
 @dataclass
@@ -54,6 +76,7 @@ class DosingResult:
     duration_days: int = 0
     found_frequency: bool = False
     as_advised: bool = False    # "as advised": the doctor will explain; no fixed times
+    not_daily: bool = False     # weekly / alternate days: daily reminders would be WRONG
     notes: list[str] = field(default_factory=list)
 
 
@@ -62,6 +85,10 @@ def _normalise(text: str) -> str:
     t = re.sub(r"(?<=[a-z])\.(?=[a-z\s]|$)", "", t)   # b.d. -> bd, p.c. -> pc
     t = re.sub(r"\b([ap])\s*/\s*c\b", r"\1c", t)       # p/c -> pc, a/c -> ac
     t = t.replace("1/2", "½")
+    t = t.replace("گولی", " goli ").replace("گولیاں", " golian ").replace("چمچ", " chammach ")
+    if re.search(r"goli|chamm?ach|chamch|qatr", t):
+        for pattern, digit in _URDU_NUMBERS:
+            t = re.sub(pattern, f" {digit} ", t)
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -129,8 +156,16 @@ def parse_dosing(text: str) -> DosingResult:
                     setattr(result.schedule, s, True)
                 result.found_frequency = True
                 break
+        words = [slot for slot, pattern in _TIME_WORDS if pattern.search(t)]
+        if not result.found_frequency and len(words) >= 2:
+            # "subah shaam", "صبح دوپہر شام": exactly the times that are named
+            for slot in words:
+                setattr(result.schedule, slot, True)
+            result.found_frequency = True
         night = bool(_NIGHT.search(t))
-        if night:
+        if result.found_frequency and len(words) >= 2:
+            pass
+        elif night:
             # "OD HS" / "1 tab at night" means night only, not morning
             if result.schedule.slots() == ["morning"] and not _MORNING_HINT.search(t):
                 result.schedule.morning = False
@@ -146,6 +181,17 @@ def parse_dosing(text: str) -> DosingResult:
     if _AS_ADVISED.search(t) and not result.found_frequency:
         result.as_advised = True
         result.notes.append('Written "as advised". Ask your doctor or nurse how and when to take it')
+    if _WEEKLY.search(t) or _ALTERNATE.search(t):
+        kind = "once a WEEK" if _WEEKLY.search(t) else "on ALTERNATE days"
+        result.not_daily = True
+        result.schedule = Schedule(when_needed=result.schedule.when_needed)
+        result.found_frequency = True
+        result.notes.append(f"Taken {kind}, not every day. Set this reminder yourself and confirm the day with your doctor")
+    if _TAPER.search(t) and (m3 or m4 or result.found_frequency):
+        result.notes.append("The dose changes partway through (written: \"" + text.strip()[:60] + "\"). "
+                            "The schedule shows the first part only. Check it with your pharmacist")
+    if _CONTINUE.search(t) and not result.found_frequency:
+        result.notes.append('Written "continue": keep taking it as before. Ask your doctor if unsure how')
     if _STAT.search(t):
         result.notes.append("Marked STAT: take one dose immediately")
         result.found_frequency = True
@@ -164,6 +210,8 @@ def parse_dosing(text: str) -> DosingResult:
         if q:
             unit = q.group(2).lower()
             amount = q.group(1)
+            unit = {"goli": "tab", "golian": "tab", "golia": "tab", "chammach": "tsp", "chamach": "tsp",
+                    "chamch": "tsp", "qatra": "drop", "qatre": "drops", "qatray": "drops"}.get(unit, unit)
             if unit.startswith(("tab", "cap")):
                 result.quantity = amount
             else:

@@ -64,6 +64,23 @@ For every medicine on the prescription, return one item:
   Mefenamic acid). Copy whichever is written; do not convert one into the other.
 - "p/c" means PC (after food) and "a/c" means AC (before food).
 
+Real doctors' prescriptions in Pakistan (read carefully):
+- Most doctors write BRAND names in quick cursive (Panadol, Augmentin, Risek, Nexum, Gravinate, Flagyl,
+  Ponstan, Motilium, Brufen, Arinac, Getryl, Glucophage, Concor, Lipiget...). Read the letters you see;
+  never replace a brand with a different medicine you think is more likely.
+- Lines are often numbered (1, 2, 3 or i, ii, iii) and may start with the Rx symbol. Medicines can be in
+  two columns, slanted, or continue on the next line.
+- Dosing may be in English codes (1+0+1, 1-0-1, BD, TDS, OD, HS, SOS, AC/PC, x5/7, x1/52), in Roman Urdu
+  ("subah shaam", "raat ko", "khane ke baad", "khali pait", "aadhi goli") or in Urdu script
+  ("صبح شام", "کھانے کے بعد", "رات کو سوتے وقت"). Copy Urdu exactly in Urdu script; do not translate.
+- A changing dose ("1+1+1 x3d then 1+0+1") belongs to ONE medicine: copy the whole thing.
+- Crossed-out / struck-through lines were cancelled by the doctor: do NOT return them.
+- NOT medicines, do not return them: lab tests and investigations (CBC, LFT, RFT, X-ray, USG, ECG, HbA1c),
+  diagnosis and history notes (c/o, Dx, h/o, BP 120/80, wt, temp), advice (Adv:, diet, rest, f/u / follow up),
+  and the doctor's stamp or signature.
+- IV fluids and drips (N/S, D/S, Ringer lactate, "Drip ...") and injections ARE medicines: return them.
+- Stamps, letterhead logos and printed pharmacy text are not medicine lines.
+
 Shared instructions:
 - If a duration or instruction is written on its own line, not attached to one medicine (for example
   "x 5 days" under the list), copy it into shared_dosage_as_written. Do NOT copy it into the items.
@@ -80,6 +97,23 @@ EXTRACT_PROMPT_STRICT = EXTRACT_PROMPT + """
 This is a SECOND, more careful attempt: the first reading had unclear items.
 Look at each letter of every medicine name and each character of the dosage. Do not guess -
 mark anything you cannot read clearly as legibility "low"."""
+
+SECOND_LOOK_PROMPT = """You are double-checking a reading of the handwritten prescription in this photo (Pakistan).
+A first pass already transcribed it. For EVERY item below, look at that line in the photo again:
+
+1. If the item has "candidates": pick the candidate the handwriting refers to, using the letters you can
+   actually see, the strength and the form. Doctors write brand names (Panadol, Augmentin, Risek) or generic
+   names. If NONE plausibly match, answer -1. A wrong medicine is far worse than -1.
+   Items marked "matched_to" are already identified: just put choice 0.
+2. dosage_reread: copy ONLY the dosing part of that line (e.g. "1+0+1", "0+0+1 p/c", "BD x 5/7",
+   "subah shaam khane ke baad") exactly as you see it now, character by character. Look closely at
+   0 versus 1 in codes like 1+0+1. Do not copy the first reading if the photo shows something else.
+   If you cannot find the line, leave it empty.
+
+Items (first reading):
+{items}
+
+Return one entry per item."""
 
 VERIFY_PROMPT = """You check medicine names read from a handwritten prescription in Pakistan.
 For each item you get the text exactly as written and a numbered list of real medicines from our database.
@@ -111,9 +145,20 @@ def load_examples() -> list[dict]:
              "answer_json": json.dumps(m["answer"], ensure_ascii=False)} for m in meta]
 
 
+def second_look_enabled() -> bool:
+    """SECOND_LOOK=0 turns off the image-based double check (faster, one AI call fewer per scan)."""
+    return os.environ.get("SECOND_LOOK", "1").strip().lower() not in ("0", "false", "no", "off")
+
+
+def _verify_text(items: list[dict], with_image: bool) -> str:
+    payload = json.dumps(items, indent=2, ensure_ascii=False)
+    return (SECOND_LOOK_PROMPT if with_image else VERIFY_PROMPT).format(items=payload)
+
+
 class LLM(Protocol):
     def extract(self, image_bytes: bytes, mime_type: str, strict: bool = False) -> ExtractResult: ...
-    def verify(self, items: list[dict]) -> VerifyResult: ...
+    def verify(self, items: list[dict], image_bytes: bytes | None = None,
+               mime_type: str = "image/jpeg") -> VerifyResult: ...
 
 
 class GeminiLLM:
@@ -177,14 +222,15 @@ class GeminiLLM:
         )
         return _parse(response, ExtractResult)
 
-    def verify(self, items: list[dict]) -> VerifyResult:
+    def verify(self, items: list[dict], image_bytes: bytes | None = None,
+               mime_type: str = "image/jpeg") -> VerifyResult:
         if not items:
             return VerifyResult()
-        response = self._generate(
-            contents=self._prompt(VERIFY_PROMPT.format(items=json.dumps(items, indent=2, ensure_ascii=False)),
-                                  VerifyResult),
-            config=self._config(VerifyResult),
-        )
+        from google.genai import types
+
+        text = self._prompt(_verify_text(items, image_bytes is not None), VerifyResult)
+        contents = [types.Part.from_bytes(data=image_bytes, mime_type=mime_type), text] if image_bytes else text
+        response = self._generate(contents=contents, config=self._config(VerifyResult))
         return _parse(response, VerifyResult)
 
 
@@ -312,11 +358,13 @@ class GrokLLM:
                     {"type": "text", "text": EXTRACT_PROMPT_STRICT if strict else EXTRACT_PROMPT}]
         return _parse(self._chat(content, ExtractResult), ExtractResult)
 
-    def verify(self, items: list[dict]) -> VerifyResult:
+    def verify(self, items: list[dict], image_bytes: bytes | None = None,
+               mime_type: str = "image/jpeg") -> VerifyResult:
         if not items:
             return VerifyResult()
-        text = VERIFY_PROMPT.format(items=json.dumps(items, indent=2, ensure_ascii=False))
-        return _parse(self._chat([{"type": "text", "text": text}], VerifyResult), VerifyResult)
+        content = [self._image(image_bytes, mime_type)] if image_bytes else []
+        content.append({"type": "text", "text": _verify_text(items, image_bytes is not None)})
+        return _parse(self._chat(content, VerifyResult), VerifyResult)
 
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
@@ -355,8 +403,40 @@ def provider_name() -> str:
     return "grok" if has_xai and not has_gemini else "gemini"
 
 
-def make_llm(model: str | None = None, few_shot: bool | None = None, provider: str | None = None):
-    name = (provider or provider_name()).lower()
+class FallbackLLM:
+    """Primary AI with a backup: if the primary fails (down, out of quota, broken answer after its own
+    retries), the same call goes to the backup. After a failure the primary is skipped for a minute,
+    so the next scans don't wait for it again."""
+
+    COOLDOWN = 60.0
+
+    def __init__(self, primary, backup):
+        self.primary, self.backup = primary, backup
+        self.model = f"{primary.model} (backup: {type(backup).__name__.replace('LLM', '')} {backup.model})"
+        self.few_shot = primary.few_shot
+        self._primary_down_until = 0.0
+
+    def _call(self, method: str, *args, **kwargs):
+        if time.monotonic() >= self._primary_down_until:
+            try:
+                return getattr(self.primary, method)(*args, **kwargs)
+            except Exception as exc:
+                log.warning("primary AI failed (%s: %s), using backup", type(exc).__name__, str(exc)[:80])
+                self._primary_down_until = time.monotonic() + self.COOLDOWN
+        return getattr(self.backup, method)(*args, **kwargs)
+
+    def extract(self, *args, **kwargs):
+        return self._call("extract", *args, **kwargs)
+
+    def verify(self, *args, **kwargs):
+        return self._call("verify", *args, **kwargs)
+
+
+_KEYS = {"gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY"), "grok": ("XAI_API_KEY", "GROK_API_KEY"),
+         "groq": ("GROQ_API_KEY",)}
+
+
+def _single_llm(name: str, model: str | None, few_shot: bool | None):
     if name in ("groq", "groqcloud"):
         return GroqLLM(model=model, few_shot=few_shot)
     if name in ("grok", "xai"):
@@ -366,6 +446,24 @@ def make_llm(model: str | None = None, few_shot: bool | None = None, provider: s
                            few_shot=few_shot)
         return GrokLLM(model=model, few_shot=few_shot)
     return GeminiLLM(model=model, few_shot=few_shot)
+
+
+def make_llm(model: str | None = None, few_shot: bool | None = None, provider: str | None = None):
+    """The configured AI, plus a backup when LLM_FALLBACK names another provider whose key is set
+    (e.g. LLM_PROVIDER=groq, LLM_FALLBACK=gemini). LLM_FALLBACK=none turns the backup off."""
+    name = (provider or provider_name()).lower()
+    primary = _single_llm(name, model, few_shot)
+    backup_name = os.environ.get("LLM_FALLBACK", "").strip().lower()
+    if provider or not backup_name or backup_name in ("none", "off", "0", name):
+        return primary
+    if not any(os.environ.get(k) for k in _KEYS.get(backup_name, ())):
+        log.warning("LLM_FALLBACK=%s but its API key is not set: no backup", backup_name)
+        return primary
+    try:
+        return FallbackLLM(primary, _single_llm(backup_name, None, few_shot))
+    except Exception as exc:
+        log.warning("backup AI could not start (%s): no backup", exc)
+        return primary
 
 
 def ai_configured() -> bool:
@@ -381,7 +479,8 @@ class FakeLLM:
     development before the API key is set up."""
 
     def __init__(self, items: list[RawItem] | None = None, strict_items: list[RawItem] | None = None,
-                 verify_choice: int = 0, is_prescription: bool = True, shared_dosage: str = ""):
+                 verify_choice: int = 0, is_prescription: bool = True, shared_dosage: str = "",
+                 reread: dict[int, str] | None = None):
         self.items = items if items is not None else SAMPLE_ITEMS
         self.shared_dosage = shared_dosage
         self.strict_items = strict_items
@@ -389,6 +488,9 @@ class FakeLLM:
         self.is_prescription = is_prescription
         self.extract_calls = 0
         self.verify_calls = 0
+        self.reread = reread or {}          # item index -> dosage text the "second look" sees
+        self.verify_items: list[dict] = []
+        self.verify_saw_image = False
 
     def extract(self, image_bytes: bytes, mime_type: str, strict: bool = False) -> ExtractResult:
         self.extract_calls += 1
@@ -396,9 +498,15 @@ class FakeLLM:
         return ExtractResult(is_prescription=self.is_prescription, items=[i.model_copy() for i in items],
                              shared_dosage_as_written=self.shared_dosage)
 
-    def verify(self, items: list[dict]) -> VerifyResult:
+    def verify(self, items: list[dict], image_bytes: bytes | None = None,
+               mime_type: str = "image/jpeg") -> VerifyResult:
         self.verify_calls += 1
-        return VerifyResult(choices=[VerifyChoice(item_index=i["item_index"], choice=self.verify_choice) for i in items])
+        self.verify_items = items
+        self.verify_saw_image = image_bytes is not None
+        return VerifyResult(choices=[
+            VerifyChoice(item_index=i["item_index"], choice=self.verify_choice if "candidates" in i else 0,
+                         dosage_reread=self.reread.get(i["item_index"], i.get("dosage_as_read", "")))
+            for i in items])
 
 
 SAMPLE_ITEMS = [

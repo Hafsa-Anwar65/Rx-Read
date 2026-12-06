@@ -13,6 +13,19 @@ from pipeline.retriever import get_index
 from pipeline.schemas import RawItem
 
 
+
+# Tests must not depend on the developer's real backend/.env (API keys, provider, backup AI).
+_AI_ENV = ("LLM_PROVIDER", "LLM_FALLBACK", "GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL", "XAI_API_KEY",
+           "GROK_API_KEY", "GROK_MODEL", "GROQ_API_KEY", "GROQ_MODEL", "GEMINI_FEW_SHOT", "SECOND_LOOK",
+           "SCAN_TIME_BUDGET")
+
+
+@pytest.fixture(autouse=True)
+def _clean_ai_env(monkeypatch):
+    for k in _AI_ENV:
+        monkeypatch.delenv(k, raising=False)
+
+
 def image_bytes() -> bytes:
     img = np.full((800, 600, 3), 255, np.uint8)
     cv2.putText(img, "Rx", (40, 100), cv2.FONT_HERSHEY_SIMPLEX, 2, (0, 0, 0), 4)
@@ -95,7 +108,8 @@ def test_clean_prescription_is_high_confidence_in_one_attempt():
     resp = run_scan(image_bytes(), llm)
     m = resp.medicines[0]
     assert resp.ok and m.confidence == "high" and not resp.needs_review
-    assert resp.attempts == 1 and llm.extract_calls == 1 and llm.verify_calls == 0
+    # one reading + one "second look" at the photo, no retry
+    assert resp.attempts == 1 and llm.extract_calls == 1 and llm.verify_calls == 1 and llm.verify_saw_image
     assert m.instructions.roman_urdu.startswith("1 goli subah aur raat ko")
 
 
@@ -239,7 +253,8 @@ def test_generic_sample_end_to_end():
     assert by["ibuprofen"].food == "after"
     assert by["diclofenac"].schedule.slots() == ["night"]
     assert by["mefenamic acid"].schedule.when_needed and by["mefenamic acid"].schedule.slots() == []
-    assert llm.verify_calls == 0   # every name matched without needing the AI verifier
+    # every name matched without the AI choosing: the second look only re-checked the dosages
+    assert llm.verify_calls == 1 and all("candidates" not in i for i in llm.verify_items)
 
 
 # ------------------------------------------------- ask for days + calendar
@@ -528,7 +543,9 @@ def test_few_shot_examples_are_valid_and_sent(monkeypatch):
 
 def test_provider_choice(monkeypatch):
     from pipeline.llm import provider_name
-    for k in ("LLM_PROVIDER", "GEMINI_API_KEY", "GOOGLE_API_KEY", "XAI_API_KEY", "GROK_API_KEY"):
+    # clear every key, including ones loaded from a real backend/.env on the developer's machine
+    for k in ("LLM_PROVIDER", "LLM_FALLBACK", "GEMINI_API_KEY", "GOOGLE_API_KEY", "XAI_API_KEY", "GROK_API_KEY",
+              "GROQ_API_KEY"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("XAI_API_KEY", "xai-test")
     assert provider_name() == "grok"
@@ -592,3 +609,199 @@ def test_groq_provider(monkeypatch):
     assert g.extract(image_bytes(), "image/jpeg").items[0].name_guess == "Panadol"
     assert sent[0]["response_format"] == {"type": "json_object"}
     assert "api.groq.com" in g.base_url and "JSON schema" in sent[0]["messages"][0]["content"][-1]["text"]
+
+
+def test_groq_key_under_xai_name_uses_groq(monkeypatch):
+    from pipeline.llm import GroqLLM, make_llm
+    monkeypatch.setenv("LLM_PROVIDER", "grok")
+    monkeypatch.setenv("XAI_API_KEY", "gsk_abc")
+    g = make_llm(few_shot=False)
+    assert isinstance(g, GroqLLM) and g.key == "gsk_abc" and g.model == "qwen/qwen3.8-27b"
+
+
+def test_retry_after_parsing():
+    from pipeline.llm import _retry_after
+    assert 3.0 < _retry_after("please try again in 2.579999999s. need more") < 3.2
+    assert _retry_after("try again in 1m3s") == 20.0       # capped
+    assert _retry_after("no hint") == 0.0
+
+
+# ------------------------------------------------- real-prescription hardening (v2)
+
+def test_second_look_flags_a_misread_dose():
+    # first reading 0+1+1, the second look at the photo sees 0+0+1 -> flagged, not silently changed
+    rx = item(raw_text="Tab Panadol 0+1+1", name_guess="Panadol", dosage_as_written="0+1+1",
+              ai_morning=False, ai_afternoon=True, ai_night=True)
+    llm = FakeLLM(items=[rx], reread={0: "0+0+1"})
+    m = run_scan(image_bytes(), llm).medicines[0]
+    assert m.confidence == "medium" and any('"0+1+1" or "0+0+1"' in f for f in m.flags)
+    assert m.schedule.slots() == ["afternoon", "night"]      # first reading kept until the patient checks
+
+
+def test_second_look_agreeing_changes_nothing():
+    llm = FakeLLM(items=[item()], reread={0: "1+0+1"})
+    m = run_scan(image_bytes(), llm).medicines[0]
+    assert m.confidence == "high" and not any("could be" in f for f in m.flags)
+
+
+def test_second_look_can_be_turned_off(monkeypatch):
+    monkeypatch.setenv("SECOND_LOOK", "0")
+    llm = FakeLLM(items=[item()])
+    run_scan(image_bytes(), llm)
+    assert llm.verify_calls == 0
+
+
+def test_second_look_failure_keeps_first_reading():
+    class Flaky(FakeLLM):
+        def verify(self, *a, **k):
+            raise RuntimeError("503 overloaded")
+    resp = run_scan(image_bytes(), Flaky(items=[item()]))
+    assert resp.ok and resp.medicines[0].name == "Panadol"
+
+
+@pytest.mark.parametrize("text, slots, food, qty", [
+    ("subah shaam", ["morning", "evening"], "unknown", ""),
+    ("subah dopahar shaam khane se pehle", ["morning", "afternoon", "evening"], "before", ""),
+    ("صبح شام کھانے کے بعد", ["morning", "evening"], "after", ""),
+    ("ایک گولی رات کو سوتے وقت", ["night"], "unknown", "1"),
+    ("aadhi goli raat", ["night"], "unknown", "½"),
+    ("do chammach subah shaam khanay k baad", ["morning", "evening"], "after", "2 tsp"),
+    ("OD subah nashtay se pehle", ["morning"], "before", ""),
+])
+def test_urdu_and_roman_urdu_dosing(text, slots, food, qty):
+    r = parse_dosing(text)
+    assert r.schedule.slots() == slots and r.food == food and r.quantity == qty
+
+
+def test_weekly_dose_never_becomes_daily_reminders():
+    rx = item(raw_text="Tab Methotrexate 2.5mg 4 tabs once a week", name_guess="Methotrexate",
+              dosage_as_written="4 tabs once a week", ai_morning=True)
+    m = run_scan(image_bytes(), FakeLLM(items=[rx], reread={0: "4 tabs once a week"})).medicines[0]
+    assert m.schedule.slots() == [] and not m.ask_duration and m.confidence != "high"
+    assert any("once a WEEK" in f for f in m.flags)
+
+
+def test_tapering_dose_is_flagged():
+    r = parse_dosing("1+1+1 x3d then 1+0+1")
+    assert any("changes partway" in n for n in r.notes)
+
+
+def test_close_real_brands_go_to_second_look():
+    # "Nexim" is close to two real brands (Nexium, Nexum): the AI must look at the photo, not guess
+    index = get_index()
+    assert index.auto_accept(index.search("Nexim")) is None
+    assert index.auto_accept(index.search("Panadol")).brand == "Panadol"   # exact spelling still matches directly
+
+
+def test_page_is_found_and_flattened_in_a_phone_photo():
+    import cv2
+    import numpy as np
+    from pipeline.preprocess import preprocess
+    page = np.full((1100, 800, 3), 245, np.uint8)
+    cv2.putText(page, "Tab Panadol 1+0+1", (60, 300), cv2.FONT_HERSHEY_SIMPLEX, 1.5, (60, 40, 20), 3)
+    table = np.full((1500, 1200, 3), (40, 60, 90), np.uint8)
+    src = np.float32([[0, 0], [800, 0], [800, 1100], [0, 1100]])
+    dst = np.float32([[200, 150], [1000, 220], [950, 1350], [150, 1280]])
+    m = cv2.getPerspectiveTransform(src, dst)
+    warped = cv2.warpPerspective(page, m, (1200, 1500))
+    mask = cv2.warpPerspective(np.full((1100, 800), 255, np.uint8), m, (1200, 1500))
+    table[mask > 0] = warped[mask > 0]
+    photo = cv2.imencode(".jpg", table)[1].tobytes()
+    assert preprocess(photo).page_cropped
+    assert not preprocess(cv2.imencode(".jpg", page)[1].tobytes()).page_cropped   # already just the page
+
+
+# ---------------------------------------------------------- stability (v2.1)
+
+def _photo(fmt=".jpg", size=(1000, 800), value=245, text=True):
+    import cv2
+    import numpy as np
+    img = np.full((*size, 3), value, np.uint8)
+    if text:
+        cv2.putText(img, "Tab Panadol 1+0+1", (50, 300), cv2.FONT_HERSHEY_SIMPLEX, 1.4, (40, 40, 40), 3)
+    return cv2.imencode(fmt, img)[1].tobytes()
+
+
+def test_heic_and_webp_photos_are_read():
+    import io
+    from PIL import Image
+    import pillow_heif
+    from pipeline.preprocess import decode
+    pillow_heif.register_heif_opener()
+    pil = Image.new("RGB", (900, 700), (240, 240, 240))
+    for fmt in ("HEIF", "WEBP"):
+        buf = io.BytesIO()
+        pil.save(buf, format=fmt)
+        assert decode(buf.getvalue()).shape[:2] == (700, 900)
+
+
+def test_not_an_image_gives_a_clear_message():
+    resp = run_scan(b"%PDF-1.4 not a photo", FakeLLM(items=[item()]))
+    assert not resp.ok and "photo" in resp.message.lower()
+
+
+def test_tiny_photo_asks_for_a_retake():
+    resp = run_scan(_photo(size=(200, 150)), FakeLLM(items=[item()]))
+    assert not resp.ok and "too small" in resp.message
+
+
+def test_dark_photo_is_flagged():
+    m = run_scan(_photo(value=30, text=False), FakeLLM(items=[item()])).medicines[0]
+    assert any("very dark" in f for f in m.flags)
+
+
+def test_duplicate_and_empty_lines_are_dropped():
+    blank = item(raw_text="", name_guess="")
+    resp = run_scan(image_bytes(), FakeLLM(items=[item(), item(), blank]))
+    assert len(resp.medicines) == 1
+
+
+def test_broken_ai_json_is_asked_again():
+    class Flaky(FakeLLM):
+        tries = 0
+
+        def extract(self, image_bytes, mime_type, strict=False):
+            self.tries += 1
+            if self.tries == 1:
+                raise ValueError("Invalid JSON: EOF while parsing")
+            return super().extract(image_bytes, mime_type, strict)
+    llm = Flaky(items=[item()])
+    resp = run_scan(image_bytes(), llm)
+    assert resp.ok and resp.medicines[0].name == "Panadol" and llm.tries == 2
+
+
+def test_out_of_time_skips_second_look_and_retry(monkeypatch):
+    import pipeline.graph as graph
+    monkeypatch.setattr(graph, "TIME_BUDGET", -1)       # already "late"
+    bad = item(raw_text="Tab Xyzzol 1+0+1", name_guess="Xyzzol", legibility="low")
+    llm = FakeLLM(items=[bad], verify_choice=-1)
+    resp = run_scan(image_bytes(), llm)
+    assert resp.attempts == 1 and not llm.verify_saw_image          # no retry, no photo check
+    assert any("second check was skipped" in f for f in resp.medicines[0].flags)
+
+
+def test_backup_ai_takes_over_when_primary_fails():
+    from pipeline.llm import FallbackLLM
+
+    class Down(FakeLLM):
+        def extract(self, *a, **k):
+            raise RuntimeError("429 quota exhausted")
+    primary, backup = Down(items=[item()]), FakeLLM(items=[item()])
+    primary.model, backup.model = "groq-x", "gemini-y"
+    primary.few_shot = backup.few_shot = False
+    fb = FallbackLLM(primary, backup)
+    resp = run_scan(image_bytes(), fb)
+    assert resp.ok and backup.extract_calls == 1
+    run_scan(image_bytes(), fb)                     # primary is now cooling down: goes straight to backup
+    assert backup.extract_calls == 2
+
+
+def test_fallback_configuration(monkeypatch):
+    from pipeline.llm import FallbackLLM, GroqLLM, make_llm
+    for k in ("LLM_PROVIDER", "LLM_FALLBACK", "GEMINI_API_KEY", "XAI_API_KEY", "GROQ_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("LLM_PROVIDER", "groq")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_x")
+    assert isinstance(make_llm(few_shot=False), GroqLLM)                 # no fallback asked for
+    monkeypatch.setenv("LLM_FALLBACK", "gemini")
+    assert isinstance(make_llm(few_shot=False), GroqLLM)                 # asked, but no Gemini key: no crash

@@ -54,7 +54,10 @@ class ExtractResult(BaseModel):
 
 class VerifyChoice(BaseModel):
     item_index: int
-    choice: int = Field(description="Index of the matching candidate, or -1 if none of the candidates match")
+    choice: int = Field(default=-1, description="Index of the matching candidate, or -1 if none of the candidates "
+                                                "match (ignored for items that are already matched)")
+    dosage_reread: str = Field(default="", description="The dosing part of this line as you read it NOW in the "
+                                                       "photo, copied exactly (e.g. '0+0+1 p/c'). Empty if not visible")
     reason: str = ""
 
 

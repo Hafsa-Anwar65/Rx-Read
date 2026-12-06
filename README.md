@@ -17,8 +17,9 @@ photo ─► read ─► verify ─► review ─► ask missing days ─► cal
 | | |
 |---|---|
 | 📷 **Reads handwriting** | The AI (Grok or Gemini) transcribes each line; OpenCV cleans the photo first and a stronger pass retries unclear prescriptions |
-| 💊 **Brand or generic names** | *Panadol* or *Paracetamol*, *Brufen* or *Ibuprofen*: 221 medicines with common misspellings |
-| 🔢 **Dosing shorthand** | `1+0+1`, `BD`, `TDS`, `QID`, `HS`, `SOS`, `AC/PC`, `p/c`, `x 5/7`, `2/52`, `2 puffs BD`, `apply BD`, "as advised" |
+| 💊 **Brand or generic names** | *Panadol* or *Paracetamol*, *Brufen* or *Ibuprofen*: 281 medicines (371 searchable names) with common misspellings |
+| 🔢 **Dosing shorthand** | `1+0+1`, `BD`, `TDS`, `QID`, `HS`, `SOS`, `AC/PC`, `p/c`, `x 5/7`, `2/52`, `2 puffs BD`, `apply BD`, "as advised", Roman Urdu and Urdu ("subah shaam", "کھانے کے بعد") |
+| 📸 **Real phone photos** | Finds the paper, flattens it, removes shadows, then reads it twice (second look) |
 | 🗣️ **3 languages** | Every instruction in English, Roman Urdu and Urdu, generated from the schedule so the words always match the reminders |
 | ❓ **Asks what's missing** | No number of days written? The app asks: *"Panadol kitne din leni hai?"* |
 | 📅 **Calendar** | One `.ics` file adds every dose, with an alarm, for exactly the right number of days |
@@ -44,7 +45,7 @@ rxread/
 │   │   └── tracker.py     dose tracker
 │   ├── data/medicines.json
 │   ├── eval/              accuracy test on 53 sample prescriptions
-│   └── tests/             69 automated tests
+│   └── tests/             101 automated tests
 ├── mobile/                Flutter app (Android)                      Persons 2 & 4
 └── data_cleaning/         builds medicines.json from a CSV           Person 5
 ```
@@ -67,6 +68,15 @@ photo ─► OpenCV cleanup ─► AI transcribes ─► rules parse dosing code
 | AI cross-check | If the AI's reading of the timing disagrees with the rules, the item is flagged |
 | Medicine database | The app never shows a medicine name that isn't in the list |
 | Verifier can only pick candidates | Misread names are matched to real medicines or marked "not recognised" |
+| Page detection | A phone photo is cropped to the sheet of paper and flattened; shadows are removed on retry |
+| Second look (with the photo) | The AI looks at the photo again, picks unclear names only from real candidates, and re-reads every dosage. A different second reading is flagged, never silently swapped |
+| Close brands never auto-matched | "Nexim" could be Nexium or Nexum: the second look decides from the photo |
+| Urdu & Roman Urdu dosing | "subah shaam", "khane ke baad", "aadhi goli", "صبح شام کھانے کے بعد" |
+| Weekly / alternate-day doses | Never turned into daily reminders; flagged for the patient to set |
+| Any phone photo | JPG, PNG, WEBP and iPhone HEIC; too-small photos get a "retake closer" message, dark or washed-out photos are flagged |
+| Never crashes on a bad AI answer | Broken JSON is asked again once; duplicate / empty lines are dropped |
+| Backup AI | With `LLM_FALLBACK`, a failing or rate-limited AI hands the scan to the backup and is skipped for a minute |
+| Stays inside 60 s | A slow AI skips the optional steps and says so, instead of timing out |
 | Template translations | The Urdu text always matches the reminders that are scheduled |
 | Safety checks | Risky combinations get "Confirm with your pharmacist" |
 | Confidence + flags | Anything uncertain says "Please check" |
@@ -85,7 +95,7 @@ cd backend
 pip install -r requirements.txt
 copy .env.example .env               # then put your key in .env (Grok or Gemini)
 uvicorn app:app --reload --host 0.0.0.0 --port 8000
-python -m pytest -q                  # 69 tests, no API key needed
+python -m pytest -q                  # 101 tests, no API key needed
 ```
 
 Try it: open `http://localhost:8000/demo`, or
@@ -108,8 +118,12 @@ Two providers are built in. Choose one in `backend/.env` (copy `.env.example` to
 | `GEMINI_API_KEY` | | Gemini key from aistudio.google.com (starts with `AIza`) |
 | `GEMINI_MODEL` | `gemini-3.5-flash` | `gemma-4-31b-it` also works |
 | `GEMINI_FEW_SHOT` | `0` | `1` = show the AI 2 worked example prescriptions first (works for both providers) |
+| `SECOND_LOOK` | `1` | `0` = skip the image-based double check (one AI call fewer per scan, less accurate) |
+| `LLM_FALLBACK` | (none) | Backup AI if the main one is down or out of quota, e.g. `gemini` (its key must be set) |
+| `SCAN_TIME_BUDGET` | `35` | Seconds after which no optional step (retry, second look) starts, so a scan ends inside Vercel's 60 s |
 
-Rate limits and short server errors are retried automatically (after 2 s and 6 s). Scanning the same
+Each scan makes 2 AI calls (reading + second look). On Groq's free tier that is about 1 scan per minute;
+a paid tier (or `SECOND_LOOK=0`) is faster. Rate limits and short server errors are retried automatically (after 2 s and 6 s). Scanning the same
 photo again returns the cached answer instantly with no extra AI call. `/health` shows which provider is active.
 
 Compare providers and models on the samples before choosing:

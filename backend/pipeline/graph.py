@@ -11,12 +11,15 @@ review flags instead of hiding uncertainty.
 
 from __future__ import annotations
 
+import logging
+import os
+import time
 from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
 from .dosing import parse_dosing
-from .llm import LLM
+from .llm import LLM, second_look_enabled
 from .preprocess import preprocess
 from .retriever import get_index
 from .schemas import MatchInfo, Medicine, RawItem, Schedule, ScanResponse
@@ -24,6 +27,9 @@ from .safety import check_prescription
 from .translate import build_instructions, duration_question
 
 MAX_ATTEMPTS = 2
+# Vercel stops a request at 60 s. After this many seconds no optional work (retry, second look) starts.
+TIME_BUDGET = float(os.environ.get("SCAN_TIME_BUDGET", "35"))
+log = logging.getLogger("rxread.graph")
 _CONF_POINTS = {"high": 2, "medium": 1, "low": 0}
 
 
@@ -40,6 +46,9 @@ class ScanState(TypedDict, total=False):
     # across attempts
     best: ScanResponse | None
     blurry: bool
+    started: float
+    problems: list[str]
+    skipped_second_look: bool
 
 
 def build_graph(llm: LLM):
@@ -48,11 +57,18 @@ def build_graph(llm: LLM):
     def node_preprocess(state: ScanState) -> ScanState:
         attempt = state.get("attempt", 1)
         prepared = preprocess(state["image_bytes"], strong=attempt > 1)
-        return {"prepared": prepared, "blurry": state.get("blurry", False) or prepared.blurry}
+        return {"prepared": prepared, "blurry": state.get("blurry", False) or prepared.blurry,
+                "problems": state.get("problems") or prepared.problems or []}
 
     def node_extract(state: ScanState) -> ScanState:
         p = state["prepared"]
-        result = llm.extract(p.data, p.mime_type, strict=state.get("attempt", 1) > 1)
+        strict = state.get("attempt", 1) > 1
+        try:
+            result = llm.extract(p.data, p.mime_type, strict=strict)
+        except ValueError:      # the AI returned broken / incomplete JSON: ask once more, more carefully
+            log.warning("unreadable AI answer, asking again")
+            result = llm.extract(p.data, p.mime_type, strict=True)
+        result.items = _clean_items(result.items)
         return {"is_prescription": result.is_prescription, "raw_items": result.items,
                 "shared_dosage": result.shared_dosage_as_written}
 
@@ -86,41 +102,74 @@ def build_graph(llm: LLM):
         return {"work": state["work"]}
 
     def node_verify(state: ScanState) -> ScanState:
-        pending = []
+        """Second look: the AI looks at the photo again, picks unclear names ONLY from real database
+        candidates, and re-reads every dosage. A different reading of the dosage is flagged, never
+        silently replaced. Without an image (SECOND_LOOK=0) only unclear names are checked, as text."""
+        with_image = second_look_enabled()
+        if with_image and time.monotonic() - state.get("started", time.monotonic()) > TIME_BUDGET:
+            # running out of time: skip the photo double check, only resolve unclear names as text
+            with_image = False
+            state["skipped_second_look"] = True
+        items = []
         for i, w in enumerate(state["work"]):
+            entry = {"item_index": i, "written": w["item"].raw_text, "read_as": w["item"].name_guess,
+                     "strength": w["item"].strength, "form": w["item"].form,
+                     "dosage_as_read": w["item"].dosage_as_written}
             if w["accepted"] is None and w["candidates"]:
-                pending.append({
-                    "item_index": i,
-                    "written": w["item"].raw_text,
-                    "read_as": w["item"].name_guess,
-                    "strength": w["item"].strength,
-                    "form": w["item"].form,
-                    "candidates": [
-                        {"choice": n, "brand": c.brand, "generic": index.medicines[c.index]["generic"],
-                         "forms": index.medicines[c.index]["forms"]}
-                        for n, c in enumerate(w["candidates"])
-                    ],
-                })
-        if pending:
-            result = llm.verify(pending)
-            for choice in result.choices:
-                if not (0 <= choice.item_index < len(state["work"])):
-                    continue
-                w = state["work"][choice.item_index]
-                if w["accepted"] is None and 0 <= choice.choice < len(w["candidates"]):
-                    w["accepted"] = w["candidates"][choice.choice]
-                    w["method"] = "ai_verified"
-        return {"work": state["work"]}
+                entry["candidates"] = [
+                    {"choice": n, "brand": c.brand, "generic": index.medicines[c.index]["generic"],
+                     "forms": index.medicines[c.index]["forms"]}
+                    for n, c in enumerate(w["candidates"])
+                ]
+            elif w["accepted"] is not None:
+                entry["matched_to"] = w["accepted"].brand
+            else:
+                continue
+            if with_image or "candidates" in entry:
+                items.append(entry)
+        if not items:
+            return {"work": state["work"]}
+
+        p = state["prepared"]
+        try:
+            result = llm.verify(items, image_bytes=p.data if with_image else None, mime_type=p.mime_type)
+        except Exception:   # the second look is a bonus; never lose the first reading because of it
+            if not with_image:
+                raise
+            for w in state["work"]:
+                if w["accepted"] is None:
+                    w["flags"].append("Could not double-check this line. Please check it against the paper")
+            return {"work": state["work"]}
+
+        for choice in result.choices:
+            if not (0 <= choice.item_index < len(state["work"])):
+                continue
+            w = state["work"][choice.item_index]
+            if w["accepted"] is None and 0 <= choice.choice < len(w["candidates"]):
+                w["accepted"] = w["candidates"][choice.choice]
+                w["method"] = "ai_verified"
+            if with_image and choice.dosage_reread.strip():
+                first = w["item"].dosage_as_written or w["item"].raw_text
+                if _dosing_differs(w["rules"], parse_dosing(choice.dosage_reread)):
+                    w["dosage_conflict"] = (first, choice.dosage_reread.strip())
+        return {"work": state["work"], "skipped_second_look": state.get("skipped_second_look", False)}
 
     def node_validate(state: ScanState) -> ScanState:
         medicines = []
         for i, w in enumerate(state["work"]):
             medicines.append(_build_medicine(i, w, index))
         check_prescription(medicines)
+        photo_notes = list(state.get("problems") or [])
         if state.get("blurry"):
-            for m in medicines:
-                if "Photo looks blurry, retake it for better accuracy" not in m.flags:
-                    m.flags.append("Photo looks blurry, retake it for better accuracy")
+            photo_notes.append("Photo looks blurry, retake it for better accuracy")
+        if state.get("skipped_second_look"):
+            photo_notes.append("The AI was slow, so the second check was skipped. Please compare with the paper")
+        for m in medicines:
+            for note in photo_notes:
+                if note not in m.flags:
+                    m.flags.append(note)
+            if photo_notes and m.confidence == "high" and state.get("skipped_second_look"):
+                m.confidence = "medium"
         response = ScanResponse(
             ok=True,
             is_prescription=state.get("is_prescription", True),
@@ -143,7 +192,8 @@ def build_graph(llm: LLM):
             return "done"
         meds = state.get("medicines", [])
         needs_retry = not meds or any(m.confidence == "low" for m in meds)
-        if needs_retry and state.get("attempt", 1) < MAX_ATTEMPTS:
+        in_time = time.monotonic() - state.get("started", time.monotonic()) < TIME_BUDGET
+        if needs_retry and in_time and state.get("attempt", 1) < MAX_ATTEMPTS:
             return "retry"
         return "done"
 
@@ -164,6 +214,19 @@ def build_graph(llm: LLM):
     g.add_conditional_edges("validate", decide, {"retry": "retry", "done": END})
     g.add_edge("retry", "preprocess")
     return g.compile()
+
+
+def _dosing_differs(first, second) -> bool:
+    """True when two readings of the same dosage would give a different schedule."""
+    if not second.found_frequency and not second.as_advised:
+        return False                      # the re-read found nothing usable: nothing to compare
+    if first.schedule.slots() != second.schedule.slots() or first.schedule.when_needed != second.schedule.when_needed:
+        return True
+    if "unknown" not in (first.food, second.food) and first.food != second.food:
+        return True
+    if first.duration_days and second.duration_days and first.duration_days != second.duration_days:
+        return True
+    return False
 
 
 def _quality(resp: ScanResponse) -> float:
@@ -204,7 +267,11 @@ def _build_medicine(i: int, w: dict, index) -> Medicine:
 
     # ---- dosing: rules first, AI only as fallback
     ai_sched: Schedule = w["ai_schedule"]
-    if rules.found_frequency:
+    if rules.not_daily:
+        # weekly / alternate days: never turn this into daily reminders, whatever the AI thought
+        schedule, source = rules.schedule, "rules"
+        cap("medium")
+    elif rules.found_frequency:
         schedule, source = rules.schedule, "rules"
         if (ai_sched.slots() or ai_sched.when_needed) and (
             ai_sched.slots() != schedule.slots() or ai_sched.when_needed != schedule.when_needed
@@ -222,6 +289,11 @@ def _build_medicine(i: int, w: dict, index) -> Medicine:
         schedule, source = Schedule(), "none"
         cap("low")
         flags.append("No timing found for this medicine")
+
+    if w.get("dosage_conflict"):
+        first, second = w["dosage_conflict"]
+        cap("medium")
+        flags.append(f'The timing could be "{first}" or "{second}". Check it against the paper before starting')
 
     food = rules.food if rules.food != "unknown" else item.ai_food
     duration = rules.duration_days or item.ai_duration_days
@@ -265,9 +337,26 @@ def _build_medicine(i: int, w: dict, index) -> Medicine:
     )
 
 
+def _clean_items(items: list[RawItem]) -> list[RawItem]:
+    """Drop empty lines and lines the AI returned twice."""
+    seen, out = set(), []
+    for it in items:
+        key = " ".join((it.raw_text or it.name_guess).lower().split())
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        out.append(it)
+    return out
+
+
 def run_scan(image_bytes: bytes, llm: LLM) -> ScanResponse:
     graph = build_graph(llm)
-    final = graph.invoke({"image_bytes": image_bytes, "attempt": 1, "best": None})
+    try:
+        final = graph.invoke({"image_bytes": image_bytes, "attempt": 1, "best": None, "started": time.monotonic()})
+    except ValueError as exc:
+        if "image" in str(exc).lower() or "photo" in str(exc).lower():
+            return ScanResponse(ok=False, message=str(exc))
+        raise
     best: ScanResponse | None = final.get("best")
     if not final.get("is_prescription", True):
         return ScanResponse(ok=False, is_prescription=False,

@@ -25,7 +25,7 @@ _NON_ALPHA = re.compile(r"[^a-z\s\-]")
 _SALT = re.compile(r"\s+(sodium|potassium|hydrochloride|hcl|maleate|besylate|calcium|magnesium)$", re.IGNORECASE)
 
 AUTO_ACCEPT_SCORE = 90.0   # above this, and clearly ahead of the runner-up, no AI check needed
-CLEAR_LEAD = 6.0
+CLEAR_LEAD = 12.0         # a close runner-up (e.g. Nexum vs Nexium) goes to the image-based second look
 
 
 def normalise(name: str) -> str:
@@ -73,6 +73,9 @@ class MedicineIndex:
         """Return the top candidate if it is an unambiguous match."""
         if not candidates or candidates[0].score < AUTO_ACCEPT_SCORE:
             return None
+        exact = candidates[0].score >= 99.5
+        if exact and (len(candidates) == 1 or candidates[1].score < 99.5):
+            return candidates[0]          # written exactly as in the database ("Panadol", not "Panadol Extra")
         if len(candidates) > 1 and candidates[0].score - candidates[1].score < CLEAR_LEAD:
             return None
         return candidates[0]

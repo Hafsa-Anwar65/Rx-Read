@@ -26,6 +26,16 @@
     ]
   },
   {
+    "brand": "Aldactone",
+    "generic": "Spironolactone",
+    "category": "Diuretic",
+    "purpose": "Fluid / heart failure / blood pressure",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Alendronate",
     "generic": "Alendronate",
     "category": "Bone",
@@ -160,6 +170,16 @@
     "aliases": []
   },
   {
+    "brand": "Angised",
+    "generic": "Glyceryl trinitrate",
+    "category": "Nitrate",
+    "purpose": "Chest pain (angina)",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Apixaban",
     "generic": "Apixaban",
     "category": "Anticoagulant",
@@ -202,6 +222,18 @@
     ]
   },
   {
+    "brand": "Ascard",
+    "generic": "Aspirin",
+    "category": "Antiplatelet",
+    "purpose": "Prevents heart attack / stroke",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": [
+      "Ascard 75"
+    ]
+  },
+  {
     "brand": "Ativan",
     "generic": "Lorazepam",
     "category": "Anxiolytic",
@@ -236,6 +268,16 @@
       "Augmentin 375",
       "Augmentin 625 mg"
     ]
+  },
+  {
+    "brand": "Avelox",
+    "generic": "Moxifloxacin",
+    "category": "Antibiotic",
+    "purpose": "Bacterial infections",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
   },
   {
     "brand": "Avil",
@@ -277,6 +319,16 @@
     "purpose": "Muscle stiffness / spasm",
     "forms": [
       "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Bactroban",
+    "generic": "Mupirocin",
+    "category": "Antibiotic",
+    "purpose": "Skin infections",
+    "forms": [
+      "cream"
     ],
     "aliases": []
   },
@@ -419,6 +471,16 @@
     "aliases": []
   },
   {
+    "brand": "Canesten",
+    "generic": "Clotrimazole",
+    "category": "Antifungal",
+    "purpose": "Fungal skin infections",
+    "forms": [
+      "cream"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Capecitabine",
     "generic": "Capecitabine",
     "category": "Anticancer",
@@ -528,6 +590,16 @@
     "aliases": []
   },
   {
+    "brand": "Cipralex",
+    "generic": "Escitalopram",
+    "category": "Antidepressant",
+    "purpose": "Depression / anxiety",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Ciproxin",
     "generic": "Ciprofloxacin",
     "category": "Antibiotic",
@@ -538,6 +610,37 @@
     "aliases": [
       "Cipro"
     ]
+  },
+  {
+    "brand": "Claforan",
+    "generic": "Cefotaxime",
+    "category": "Antibiotic",
+    "purpose": "Bacterial infections",
+    "forms": [
+      "injection"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Clarityne",
+    "generic": "Loratadine",
+    "category": "Antihistamine",
+    "purpose": "Allergy",
+    "forms": [
+      "tablet",
+      "syrup"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Clomid",
+    "generic": "Clomiphene",
+    "category": "Fertility",
+    "purpose": "Fertility treatment",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
   },
   {
     "brand": "Clomiphene",
@@ -575,6 +678,16 @@
     ]
   },
   {
+    "brand": "Coartem",
+    "generic": "Artemether + Lumefantrine",
+    "category": "Antimalarial",
+    "purpose": "Malaria",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Colchicine",
     "generic": "Colchicine",
     "category": "Gout",
@@ -595,10 +708,40 @@
     "aliases": []
   },
   {
+    "brand": "Controloc",
+    "generic": "Pantoprazole",
+    "category": "Antacid",
+    "purpose": "Acidity / ulcers",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Coversyl",
+    "generic": "Perindopril",
+    "category": "ACE inhibitor",
+    "purpose": "Blood pressure / heart",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Cozaar",
     "generic": "Losartan",
     "category": "Antihypertensive",
     "purpose": "Blood pressure",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Crestor",
+    "generic": "Rosuvastatin",
+    "category": "Statin",
+    "purpose": "Cholesterol",
     "forms": [
       "tablet"
     ],
@@ -656,6 +799,17 @@
     "forms": [
       "cream",
       "gel"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Decadron",
+    "generic": "Dexamethasone",
+    "category": "Steroid",
+    "purpose": "Inflammation / allergy",
+    "forms": [
+      "tablet",
+      "injection"
     ],
     "aliases": []
   },
@@ -721,6 +875,16 @@
     "aliases": []
   },
   {
+    "brand": "Diovan",
+    "generic": "Valsartan",
+    "category": "ARB",
+    "purpose": "Blood pressure / heart",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Disprin",
     "generic": "Aspirin",
     "category": "Analgesic",
@@ -768,6 +932,26 @@
     "generic": "Bisacodyl",
     "category": "Laxative",
     "purpose": "Constipation",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Duphalac",
+    "generic": "Lactulose",
+    "category": "Laxative",
+    "purpose": "Constipation",
+    "forms": [
+      "syrup"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Duphaston",
+    "generic": "Dydrogesterone",
+    "category": "Hormone",
+    "purpose": "Pregnancy support / menstrual problems",
     "forms": [
       "tablet"
     ],
@@ -931,6 +1115,16 @@
     "aliases": []
   },
   {
+    "brand": "Flomax",
+    "generic": "Tamsulosin",
+    "category": "Prostate",
+    "purpose": "Enlarged prostate (urine flow)",
+    "forms": [
+      "capsule"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Flunarizine",
     "generic": "Flunarizine",
     "category": "Migraine",
@@ -958,6 +1152,26 @@
     "purpose": "Folic acid supplement",
     "forms": [
       "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Forxiga",
+    "generic": "Dapagliflozin",
+    "category": "Antidiabetic",
+    "purpose": "Diabetes (blood sugar)",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Fucidin",
+    "generic": "Fusidic acid",
+    "category": "Antibiotic",
+    "purpose": "Skin infections",
+    "forms": [
+      "cream"
     ],
     "aliases": []
   },
@@ -1200,6 +1414,16 @@
     "aliases": []
   },
   {
+    "brand": "Jardiance",
+    "generic": "Empagliflozin",
+    "category": "Antidiabetic",
+    "purpose": "Diabetes (blood sugar)",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Ketorolac",
     "generic": "Ketorolac",
     "category": "NSAID",
@@ -1218,6 +1442,16 @@
     "forms": [
       "tablet",
       "syrup"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Lantus",
+    "generic": "Insulin glargine",
+    "category": "Insulin",
+    "purpose": "Diabetes (blood sugar)",
+    "forms": [
+      "injection"
     ],
     "aliases": []
   },
@@ -1296,6 +1530,19 @@
     "aliases": []
   },
   {
+    "brand": "Lipiget",
+    "generic": "Atorvastatin",
+    "category": "Statin",
+    "purpose": "Cholesterol",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": [
+      "Lipigit",
+      "Lipijet"
+    ]
+  },
+  {
     "brand": "Lipitor",
     "generic": "Atorvastatin",
     "category": "Statin",
@@ -1370,6 +1617,16 @@
     "aliases": []
   },
   {
+    "brand": "Losec",
+    "generic": "Omeprazole",
+    "category": "Antacid",
+    "purpose": "Acidity / ulcers",
+    "forms": [
+      "capsule"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Lowplat",
     "generic": "Clopidogrel",
     "category": "Antiplatelet",
@@ -1390,6 +1647,16 @@
     "aliases": []
   },
   {
+    "brand": "Medrol",
+    "generic": "Methylprednisolone",
+    "category": "Steroid",
+    "purpose": "Inflammation / allergy",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Medroxyprogesterone",
     "generic": "Medroxyprogesterone",
     "category": "Hormone",
@@ -1406,6 +1673,16 @@
     "purpose": "Leukaemia / bowel disease",
     "forms": [
       "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Meronem",
+    "generic": "Meropenem",
+    "category": "Antibiotic",
+    "purpose": "Serious bacterial infections",
+    "forms": [
+      "injection"
     ],
     "aliases": []
   },
@@ -1485,6 +1762,18 @@
     "aliases": []
   },
   {
+    "brand": "Mixtard",
+    "generic": "Insulin human 70/30",
+    "category": "Insulin",
+    "purpose": "Diabetes (blood sugar)",
+    "forms": [
+      "injection"
+    ],
+    "aliases": [
+      "Mixtard 30"
+    ]
+  },
+  {
     "brand": "Mobic",
     "generic": "Meloxicam",
     "category": "NSAID",
@@ -1549,6 +1838,16 @@
     ]
   },
   {
+    "brand": "Myteka",
+    "generic": "Montelukast",
+    "category": "Anti-asthma",
+    "purpose": "Asthma / allergy",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Naprosyn",
     "generic": "Naproxen",
     "category": "NSAID",
@@ -1561,6 +1860,16 @@
     ]
   },
   {
+    "brand": "Natrilix",
+    "generic": "Indapamide",
+    "category": "Diuretic",
+    "purpose": "Blood pressure",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Neurobion",
     "generic": "Vitamin B1 + B6 + B12",
     "category": "Vitamin",
@@ -1568,6 +1877,17 @@
     "forms": [
       "tablet",
       "injection"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Nexium",
+    "generic": "Esomeprazole",
+    "category": "Antacid",
+    "purpose": "Acidity / ulcers",
+    "forms": [
+      "tablet",
+      "capsule"
     ],
     "aliases": []
   },
@@ -1603,6 +1923,18 @@
     "aliases": [
       "Glyceryl trinitrate",
       "GTN"
+    ]
+  },
+  {
+    "brand": "No-Spa",
+    "generic": "Drotaverine",
+    "category": "Antispasmodic",
+    "purpose": "Stomach cramps",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": [
+      "Nospa"
     ]
   },
   {
@@ -1651,6 +1983,28 @@
     "aliases": []
   },
   {
+    "brand": "NovoRapid",
+    "generic": "Insulin aspart",
+    "category": "Insulin",
+    "purpose": "Diabetes (blood sugar)",
+    "forms": [
+      "injection"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Nuberol Forte",
+    "generic": "Paracetamol + Orphenadrine",
+    "category": "Analgesic",
+    "purpose": "Pain and muscle spasm",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": [
+      "Nuberol"
+    ]
+  },
+  {
     "brand": "Olanzapine",
     "generic": "Olanzapine",
     "category": "Antipsychotic",
@@ -1669,6 +2023,28 @@
       "tablet"
     ],
     "aliases": []
+  },
+  {
+    "brand": "Otrivin",
+    "generic": "Xylometazoline",
+    "category": "Decongestant",
+    "purpose": "Blocked nose",
+    "forms": [
+      "drops"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Oxidil",
+    "generic": "Ceftriaxone",
+    "category": "Antibiotic",
+    "purpose": "Bacterial infections",
+    "forms": [
+      "injection"
+    ],
+    "aliases": [
+      "Oxidile"
+    ]
   },
   {
     "brand": "Panadol",
@@ -1700,6 +2076,18 @@
       "tablet"
     ],
     "aliases": []
+  },
+  {
+    "brand": "Peditral",
+    "generic": "Oral rehydration salts",
+    "category": "Rehydration",
+    "purpose": "Diarrhoea / dehydration",
+    "forms": [
+      "sachet"
+    ],
+    "aliases": [
+      "ORS"
+    ]
   },
   {
     "brand": "Phenytoin",
@@ -1734,6 +2122,16 @@
       "Piperacillin tazobactam",
       "Pip-taz"
     ]
+  },
+  {
+    "brand": "Plavix",
+    "generic": "Clopidogrel",
+    "category": "Antiplatelet",
+    "purpose": "Prevents heart attack / stroke",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
   },
   {
     "brand": "Polyfax",
@@ -1777,6 +2175,18 @@
     "aliases": []
   },
   {
+    "brand": "Primolut-N",
+    "generic": "Norethisterone",
+    "category": "Hormone",
+    "purpose": "Menstrual problems",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": [
+      "Primolut"
+    ]
+  },
+  {
     "brand": "Prochlorperazine",
     "generic": "Prochlorperazine",
     "category": "Antiemetic",
@@ -1793,6 +2203,26 @@
     "purpose": "Blood pressure / migraine / tremor",
     "forms": [
       "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Proscar",
+    "generic": "Finasteride",
+    "category": "Prostate",
+    "purpose": "Enlarged prostate",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Prozac",
+    "generic": "Fluoxetine",
+    "category": "Antidepressant",
+    "purpose": "Depression / anxiety",
+    "forms": [
+      "capsule"
     ],
     "aliases": []
   },
@@ -1872,6 +2302,28 @@
     "aliases": []
   },
   {
+    "brand": "Rivotril",
+    "generic": "Clonazepam",
+    "category": "Benzodiazepine",
+    "purpose": "Anxiety / seizures",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Rocephin",
+    "generic": "Ceftriaxone",
+    "category": "Antibiotic",
+    "purpose": "Bacterial infections",
+    "forms": [
+      "injection"
+    ],
+    "aliases": [
+      "Rocefin"
+    ]
+  },
+  {
     "brand": "Rosuvastatin",
     "generic": "Rosuvastatin",
     "category": "Statin",
@@ -1939,6 +2391,26 @@
     "aliases": []
   },
   {
+    "brand": "Serc",
+    "generic": "Betahistine",
+    "category": "Antivertigo",
+    "purpose": "Vertigo / dizziness",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Seretide",
+    "generic": "Salmeterol + Fluticasone",
+    "category": "Inhaler",
+    "purpose": "Asthma / COPD",
+    "forms": [
+      "inhaler"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Sertraline",
     "generic": "Sertraline",
     "category": "Antidepressant",
@@ -1955,6 +2427,16 @@
     "purpose": "Kidney disease (phosphate)",
     "forms": [
       "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Sibelium",
+    "generic": "Flunarizine",
+    "category": "Migraine",
+    "purpose": "Migraine prevention / vertigo",
+    "forms": [
+      "capsule"
     ],
     "aliases": []
   },
@@ -2033,6 +2515,28 @@
     "aliases": []
   },
   {
+    "brand": "Solu-Cortef",
+    "generic": "Hydrocortisone",
+    "category": "Steroid",
+    "purpose": "Inflammation / allergy",
+    "forms": [
+      "injection"
+    ],
+    "aliases": [
+      "Solucortef"
+    ]
+  },
+  {
+    "brand": "Stemetil",
+    "generic": "Prochlorperazine",
+    "category": "Antiemetic",
+    "purpose": "Nausea / vertigo",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Streptomycin",
     "generic": "Streptomycin",
     "category": "Antibiotic",
@@ -2059,6 +2563,16 @@
     "purpose": "Vitamin and zinc supplement",
     "forms": [
       "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Symbicort",
+    "generic": "Budesonide + Formoterol",
+    "category": "Inhaler",
+    "purpose": "Asthma / COPD",
+    "forms": [
+      "inhaler"
     ],
     "aliases": []
   },
@@ -2102,6 +2616,26 @@
     "purpose": "Enlarged prostate (urine flow)",
     "forms": [
       "capsule"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Tavanic",
+    "generic": "Levofloxacin",
+    "category": "Antibiotic",
+    "purpose": "Bacterial infections",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Tazocin",
+    "generic": "Piperacillin + Tazobactam",
+    "category": "Antibiotic",
+    "purpose": "Serious bacterial infections",
+    "forms": [
+      "injection"
     ],
     "aliases": []
   },
@@ -2209,12 +2743,33 @@
     "aliases": []
   },
   {
+    "brand": "Tobradex",
+    "generic": "Tobramycin + Dexamethasone",
+    "category": "Eye drops",
+    "purpose": "Eye infection / inflammation",
+    "forms": [
+      "drops"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Tolterodine",
     "generic": "Tolterodine",
     "category": "Bladder",
     "purpose": "Overactive bladder",
     "forms": [
       "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Toradol",
+    "generic": "Ketorolac",
+    "category": "NSAID",
+    "purpose": "Pain",
+    "forms": [
+      "tablet",
+      "injection"
     ],
     "aliases": []
   },
@@ -2237,6 +2792,27 @@
     "forms": [
       "tablet",
       "injection"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Transamin",
+    "generic": "Tranexamic acid",
+    "category": "Haemostatic",
+    "purpose": "Heavy bleeding",
+    "forms": [
+      "tablet",
+      "injection"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Tryptanol",
+    "generic": "Amitriptyline",
+    "category": "Antidepressant",
+    "purpose": "Depression / nerve pain",
+    "forms": [
+      "tablet"
     ],
     "aliases": []
   },
@@ -2299,6 +2875,16 @@
     "aliases": []
   },
   {
+    "brand": "Vibramycin",
+    "generic": "Doxycycline",
+    "category": "Antibiotic",
+    "purpose": "Bacterial infections",
+    "forms": [
+      "capsule"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Voren",
     "generic": "Diclofenac Sodium",
     "category": "NSAID",
@@ -2314,6 +2900,16 @@
     "generic": "Alprazolam",
     "category": "Anxiolytic",
     "purpose": "Anxiety",
+    "forms": [
+      "tablet"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Xarelto",
+    "generic": "Rivaroxaban",
+    "category": "Anticoagulant",
+    "purpose": "Prevents blood clots",
     "forms": [
       "tablet"
     ],
@@ -2352,6 +2948,38 @@
     "forms": [
       "tablet",
       "syrup"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Zithromax",
+    "generic": "Azithromycin",
+    "category": "Antibiotic",
+    "purpose": "Bacterial infections",
+    "forms": [
+      "capsule",
+      "syrup"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Zofran",
+    "generic": "Ondansetron",
+    "category": "Antiemetic",
+    "purpose": "Nausea and vomiting",
+    "forms": [
+      "tablet",
+      "injection"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Zoloft",
+    "generic": "Sertraline",
+    "category": "Antidepressant",
+    "purpose": "Depression / anxiety",
+    "forms": [
+      "tablet"
     ],
     "aliases": []
   },
