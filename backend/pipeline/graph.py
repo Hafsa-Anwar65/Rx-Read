@@ -22,9 +22,9 @@ from .dosing import parse_dosing
 from .llm import LLM, second_look_enabled
 from .preprocess import preprocess
 from .retriever import get_index
-from .schemas import MatchInfo, Medicine, RawItem, Schedule, ScanResponse
+from .schemas import Advice, MatchInfo, Medicine, RawItem, Schedule, ScanResponse
 from .safety import check_prescription
-from .translate import build_instructions, duration_question
+from .translate import build_instructions, duration_question, explain_advice
 
 MAX_ATTEMPTS = 2
 # Vercel stops a request at 60 s. After this many seconds no optional work (retry, second look) starts.
@@ -47,6 +47,8 @@ class ScanState(TypedDict, total=False):
     best: ScanResponse | None
     blurry: bool
     started: float
+    advice: list
+    blocks: int
     problems: list[str]
     skipped_second_look: bool
 
@@ -70,7 +72,9 @@ def build_graph(llm: LLM):
             result = llm.extract(p.data, p.mime_type, strict=True)
         result.items = _clean_items(result.items)
         return {"is_prescription": result.is_prescription, "raw_items": result.items,
-                "shared_dosage": result.shared_dosage_as_written}
+                "shared_dosage": result.shared_dosage_as_written,
+                "advice": result.advice, "blocks": max(1, result.blocks,
+                                                       1 + max([i.block for i in result.items] or [0]))}
 
     def node_parse_dosing(state: ScanState) -> ScanState:
         shared_text = (state.get("shared_dosage") or "").strip()
@@ -158,7 +162,22 @@ def build_graph(llm: LLM):
         medicines = []
         for i, w in enumerate(state["work"]):
             medicines.append(_build_medicine(i, w, index))
-        check_prescription(medicines)
+        blocks = state.get("blocks", 1) or 1
+        if blocks > 1:
+            # several patients / visits on one page: never let medicines from different blocks blend together
+            for m in medicines:
+                m.flags.append(f"This page has {blocks} separate prescriptions. This medicine is in block "
+                               f"{m.block + 1} (counting from the top). Make sure it is yours")
+                if m.confidence == "high":
+                    m.confidence = "medium"
+        by_block: dict[int, list] = {}
+        for m in medicines:
+            by_block.setdefault(m.block, []).append(m)
+        for group in by_block.values():       # safety checks only within one patient's prescription
+            check_prescription(group)
+        advice = [Advice(text=a.text.strip(), kind=a.kind, block=a.block,
+                         explanation=explain_advice(a.text, a.kind))
+                  for a in state.get("advice") or [] if a.text.strip()]
         photo_notes = list(state.get("problems") or [])
         if state.get("blurry"):
             photo_notes.append("Photo looks blurry, retake it for better accuracy")
@@ -174,6 +193,9 @@ def build_graph(llm: LLM):
             ok=True,
             is_prescription=state.get("is_prescription", True),
             medicines=medicines,
+            advice=advice,
+            blocks=blocks,
+            message="" if medicines else "No medicines on this prescription, only tests / advice (shown below)",
             needs_review=any(m.confidence != "high" for m in medicines),
             ask_duration=any(m.ask_duration for m in medicines),
             attempts=state.get("attempt", 1),
@@ -191,7 +213,8 @@ def build_graph(llm: LLM):
         if not state.get("is_prescription", True):
             return "done"
         meds = state.get("medicines", [])
-        needs_retry = not meds or any(m.confidence == "low" for m in meds)
+        nothing_read = not meds and not state.get("advice")
+        needs_retry = nothing_read or any(m.confidence == "low" for m in meds)
         in_time = time.monotonic() - state.get("started", time.monotonic()) < TIME_BUDGET
         if needs_retry and in_time and state.get("attempt", 1) < MAX_ATTEMPTS:
             return "retry"
@@ -231,7 +254,7 @@ def _dosing_differs(first, second) -> bool:
 
 def _quality(resp: ScanResponse) -> float:
     if not resp.medicines:
-        return -1.0
+        return -1.0 + 0.01 * len(resp.advice)     # advice-only beats an empty reading
     return sum(_CONF_POINTS[m.confidence] for m in resp.medicines) / len(resp.medicines) + 0.01 * len(resp.medicines)
 
 
@@ -333,6 +356,7 @@ def _build_medicine(i: int, w: dict, index) -> Medicine:
         flags=flags,
         instructions=build_instructions(dose, form, schedule, food, duration, as_advised=rules.as_advised),
         ask_duration=ask_duration,
+        block=item.block,
         duration_question=duration_question(name) if ask_duration else None,
     )
 
@@ -361,6 +385,8 @@ def run_scan(image_bytes: bytes, llm: LLM) -> ScanResponse:
     if not final.get("is_prescription", True):
         return ScanResponse(ok=False, is_prescription=False,
                             message="This doesn't look like a prescription. Please take a clear photo of the prescription.")
+    if best is not None and not best.medicines and best.advice:
+        return best                       # a valid prescription with only tests / referrals
     if best is None or not best.medicines:
         return ScanResponse(ok=False, message="No medicines could be read. Try a clearer, well-lit photo.",
                             attempts=final.get("attempt", 1))

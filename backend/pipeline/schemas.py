@@ -40,11 +40,29 @@ class RawItem(BaseModel):
     ai_food: Food = "unknown"
     ai_duration_days: int = Field(default=0, description="0 if no duration is written")
     legibility: Legibility = Field(description="How clearly THIS line could be read")
+    block: int = Field(default=0, description="Which separate prescription block on the page this line belongs to: "
+                                              "0 = the first (top / left) block, 1 = the second, ...")
+
+
+AdviceKind = Literal["test", "referral", "advice", "other"]
+
+
+class RawAdvice(BaseModel):
+    """Something the doctor wrote that is NOT a medicine: a test, a referral or an instruction."""
+
+    text: str = Field(description="As written, e.g. 'Adv: OPG', 'OCT macula + RNFL', 'Orthodontic review (Dr X)'")
+    kind: AdviceKind = Field(default="advice", description="test = lab test / scan / X-ray; referral = see another "
+                                                           "doctor or clinic; advice = other instruction")
+    block: int = 0
 
 
 class ExtractResult(BaseModel):
     is_prescription: bool = Field(description="False if the image is not a medical prescription")
+    blocks: int = Field(default=1, description="How many separate prescription blocks (different patients or visits, "
+                                               "each with its own name/date box) are on the page")
     items: list[RawItem] = Field(default_factory=list)
+    advice: list[RawAdvice] = Field(default_factory=list, description="Tests, referrals and instructions that are not "
+                                                                       "medicines")
     shared_dosage_as_written: str = Field(
         default="",
         description="A duration or instruction written on its own line that applies to the whole prescription "
@@ -116,12 +134,24 @@ class Medicine(BaseModel):
     # ask the patient (duration_question) before adding reminders / calendar events.
     ask_duration: bool = False
     duration_question: Instructions | None = None
+    block: int = 0      # which prescription block on the page (only matters when the page has several)
+
+
+class Advice(BaseModel):
+    """A test, referral or instruction from the prescription (not a medicine, no reminders)."""
+
+    text: str
+    kind: AdviceKind = "advice"
+    explanation: Instructions | None = None
+    block: int = 0
 
 
 class ScanResponse(BaseModel):
     ok: bool
     is_prescription: bool = True
     medicines: list[Medicine] = Field(default_factory=list)
+    advice: list[Advice] = Field(default_factory=list)   # tests / referrals / instructions to show separately
+    blocks: int = 1                                       # separate prescriptions on the page
     needs_review: bool = False
     ask_duration: bool = False   # True if any medicine needs the number of days from the patient
     attempts: int = 1

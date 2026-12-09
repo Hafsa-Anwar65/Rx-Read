@@ -24,12 +24,22 @@ _DUR_SLASH = re.compile(r"[x×*]?\s*(\d+)\s*/\s*(7|52|12)\b")
 _DUR_WORDS = re.compile(r"(?:for|x|×|\*)?\s*(\d+)\s*(days?|d|din|weeks?|wks?|hafte?|months?|mahine?)\b", re.IGNORECASE)
 
 # Frequency codes, checked on a normalised lower-case string
+_HRLY = r"\s*(?:hourly|hrly|hrs?ly|hrs?|hours?|h)\b"
 _FREQ_RULES: list[tuple[re.Pattern, tuple[str, ...]]] = [
-    (re.compile(r"\b(qid|qds|four times|6\s*hourly|q6h)\b"), ("morning", "afternoon", "evening", "night")),
-    (re.compile(r"\b(tds|tid|thrice|three times|8\s*hourly|q8h)\b"), ("morning", "afternoon", "night")),
-    (re.compile(r"\b(bd|bid|twice|two times|12\s*hourly|q12h)\b"), ("morning", "night")),
-    (re.compile(r"\b(od|qd|once daily|once a day|daily)\b"), ("morning",)),
+    (re.compile(rf"\b(qid|qds|four times|4\s*times|6{_HRLY}|q6h)"), ("morning", "afternoon", "evening", "night")),
+    (re.compile(rf"\b(tds|tid|thrice|three times|3\s*times|8{_HRLY}|q8h)"), ("morning", "afternoon", "night")),
+    (re.compile(rf"\b(bd|bid|twice|two times|2\s*times|12{_HRLY}|q12h)"), ("morning", "night")),
+    (re.compile(r"\b(od|qd|once daily|once a day|1\s*time a day|daily)\b"), ("morning",)),
 ]
+
+# "1x4", "1 × 3", "2x2": AMOUNT times TIMES-PER-DAY (very common on Pakistani prescriptions).
+# Not "x5d" / "x 5/7" (durations) and not "500mg x 2" style strengths.
+_AMOUNT_X_TIMES = re.compile(r"(?<![\d/.])(½|\d)\s*[x×*]\s*([1-6])(?![\d/.])(?!\s*(?:d\b|days?|din|weeks?|wks?|months?|/))")
+# "1 drop x4", "2 puffs x 2": the amount comes from the quantity, the times after the x
+_UNIT_X_TIMES = re.compile(r"(drops?|tabs?|tablets?|caps?|puffs?|tsp|goli|golian)\s*[x×*]\s*([1-6])(?![\d/.])"
+                           r"(?!\s*(?:d\b|days?|din|weeks?|wks?|months?|/))")
+_TIMES_SLOTS = {1: ("morning",), 2: ("morning", "night"), 3: ("morning", "afternoon", "night"),
+                4: ("morning", "afternoon", "evening", "night")}
 _NIGHT = re.compile(r"\b(hs|qhs|at bedtime|bedtime|at night|raat|rat ko|sotay waqt|sote waqt|sone se pehle)\b|رات|سوتے وقت")
 _MORNING_HINT = re.compile(r"\b(morning|subah|subha|sobah|mane|nashta|nashtay|breakfast)\b|صبح|ناشت")
 
@@ -147,6 +157,19 @@ def parse_dosing(text: str) -> DosingResult:
             result.quantity = " / ".join(_fmt(v) for v in values)
             result.notes.append("Different amounts at different times: " + "+".join(_fmt(v) for v in values))
         result.found_frequency = any(values)
+
+    # 1b) "1x4" = 1 dose, 4 times a day
+    if not result.found_frequency:
+        mx = _AMOUNT_X_TIMES.search(t_wo_dur) or _UNIT_X_TIMES.search(t_wo_dur)
+        if mx:
+            times = int(mx.group(2))
+            for slot in _TIMES_SLOTS[min(times, 4)]:
+                setattr(result.schedule, slot, True)
+            if not result.quantity and mx.re is _AMOUNT_X_TIMES:
+                result.quantity = mx.group(1)
+            if times > 4:
+                result.notes.append(f"Written {times} times a day: set the extra reminders yourself")
+            result.found_frequency = True
 
     # 2) Latin / English / Roman-Urdu frequency codes
     if not result.found_frequency:

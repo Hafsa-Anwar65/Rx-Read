@@ -17,7 +17,7 @@ photo ─► read ─► verify ─► review ─► ask missing days ─► cal
 | | |
 |---|---|
 | 📷 **Reads handwriting** | The AI (Grok or Gemini) transcribes each line; OpenCV cleans the photo first and a stronger pass retries unclear prescriptions |
-| 💊 **Brand or generic names** | *Panadol* or *Paracetamol*, *Brufen* or *Ibuprofen*: 281 medicines (371 searchable names) with common misspellings |
+| 💊 **Brand or generic names** | *Panadol* or *Paracetamol*, *Brufen* or *Ibuprofen*: 296 medicines incl. common eye drops (396 searchable names) with common misspellings |
 | 🔢 **Dosing shorthand** | `1+0+1`, `BD`, `TDS`, `QID`, `HS`, `SOS`, `AC/PC`, `p/c`, `x 5/7`, `2/52`, `2 puffs BD`, `apply BD`, "as advised", Roman Urdu and Urdu ("subah shaam", "کھانے کے بعد") |
 | 📸 **Real phone photos** | Finds the paper, flattens it, removes shadows, then reads it twice (second look) |
 | 🗣️ **3 languages** | Every instruction in English, Roman Urdu and Urdu, generated from the schedule so the words always match the reminders |
@@ -45,7 +45,7 @@ rxread/
 │   │   └── tracker.py     dose tracker
 │   ├── data/medicines.json
 │   ├── eval/              accuracy test on 53 sample prescriptions
-│   └── tests/             101 automated tests
+│   └── tests/             117 automated tests
 ├── mobile/                Flutter app (Android)                      Persons 2 & 4
 └── data_cleaning/         builds medicines.json from a CSV           Person 5
 ```
@@ -77,6 +77,8 @@ photo ─► OpenCV cleanup ─► AI transcribes ─► rules parse dosing code
 | Never crashes on a bad AI answer | Broken JSON is asked again once; duplicate / empty lines are dropped |
 | Backup AI | With `LLM_FALLBACK`, a failing or rate-limited AI hands the scan to the backup and is skipped for a minute |
 | Stays inside 60 s | A slow AI skips the optional steps and says so, instead of timing out |
+| Real hospital slips | Printed form fields (BP, PR, saturation, weight, height) are ignored as vitals; several prescriptions on one page are kept apart by block; tests and referrals are returned separately |
+| `1x4` style dosing | "1x4" = 1 dose 4 times a day, also "1 drop x4", "8 hrly", "4 times a day"; `x5d` / `x 5/7` stay durations |
 | Template translations | The Urdu text always matches the reminders that are scheduled |
 | Safety checks | Risky combinations get "Confirm with your pharmacist" |
 | Confidence + flags | Anything uncertain says "Please check" |
@@ -95,7 +97,7 @@ cd backend
 pip install -r requirements.txt
 copy .env.example .env               # then put your key in .env (Grok or Gemini)
 uvicorn app:app --reload --host 0.0.0.0 --port 8000
-python -m pytest -q                  # 101 tests, no API key needed
+python -m pytest -q                  # 117 tests, no API key needed
 ```
 
 Try it: open `http://localhost:8000/demo`, or
@@ -136,7 +138,9 @@ python eval/run_eval.py --only filled2 --provider grok --few-shot
 
 ### Measuring accuracy
 
-`backend/eval/labels.json` has the correct answer for all 53 photos in `Samples (Training)` (191 medicines).
+`backend/eval/labels.json` has the correct answer for 53 synthetic photos (191 medicines) and for the
+real prescriptions in `backend/eval/real/` (patient names and doctor stamps blacked out).
+`python eval/run_eval.py --only real` tests just the real ones. Add every new real prescription there.
 
 ```bash
 cd backend
@@ -183,6 +187,9 @@ Reminder times are in `lib/config.dart` (`slotTimes`).
 | Calendar | Send the checked medicines to `POST /schedule.ics`, save the file and open it: every dose is added at once |
 | Tracker | Save every **Taken** / **Skip** tap on the phone, send the log to `POST /tracker/summary`, show the result |
 | Safety flags | Already shown: they arrive in each medicine's `flags` list |
+| Tests & referrals | New `advice` list in `/scan`: each has `text`, `kind` (`test` / `referral` / `advice`) and an `explanation` in 3 languages (e.g. "OPG: poore munh aur daanton ka X-ray"). Show it as a separate "Tests / advice" card, no reminders |
+| Several prescriptions on one page | `blocks` (top level) and `block` on each medicine / advice item. If `blocks > 1`, group by block and let the patient pick theirs |
+| Page with only tests | `ok: true` with an empty `medicines` list and a `message`. Do not show an error screen |
 
 ---
 

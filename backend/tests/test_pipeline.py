@@ -805,3 +805,80 @@ def test_fallback_configuration(monkeypatch):
     assert isinstance(make_llm(few_shot=False), GroqLLM)                 # no fallback asked for
     monkeypatch.setenv("LLM_FALLBACK", "gemini")
     assert isinstance(make_llm(few_shot=False), GroqLLM)                 # asked, but no Gemini key: no crash
+
+
+# --------------------------------------------- real hospital slip (v2.2): two blocks, tests, 1x4
+
+from pipeline.schemas import RawAdvice
+
+
+def _hospital_slip_llm(**kw):
+    hylo = item(raw_text="Hylo (E/D) 1x4", name_guess="Hylo", form="drops", dosage_as_written="(E/D) 1x4", block=1)
+    advice = [RawAdvice(text="Adv: OPG", kind="test", block=0),
+              RawAdvice(text="Orthodontic review (Dr A)", kind="referral", block=0),
+              RawAdvice(text="OCT macula + RNFL", kind="test", block=1)]
+    return FakeLLM(items=[hylo], advice=advice, blocks=2, **kw)
+
+
+def test_hospital_slip_two_blocks():
+    resp = run_scan(image_bytes(), _hospital_slip_llm())
+    assert resp.ok and resp.blocks == 2 and len(resp.medicines) == 1
+    m = resp.medicines[0]
+    assert m.name == "Hylo" and m.form == "drops" and m.block == 1
+    assert m.schedule.slots() == ["morning", "afternoon", "evening", "night"]      # 1x4 = 4 times a day
+    assert m.confidence != "high" and any("2 separate prescriptions" in f and "block 2" in f for f in m.flags)
+
+
+def test_tests_and_referrals_are_explained():
+    adv = {a.text: a for a in run_scan(image_bytes(), _hospital_slip_llm()).advice}
+    assert "X-ray of the whole mouth" in adv["Adv: OPG"].explanation.en
+    assert "daanton ka X-ray" in adv["Adv: OPG"].explanation.roman_urdu
+    assert "scan" in adv["OCT macula + RNFL"].explanation.en and "nerve" in adv["OCT macula + RNFL"].explanation.en
+    assert adv["Orthodontic review (Dr A)"].kind == "referral" and adv["Orthodontic review (Dr A)"].explanation
+    assert adv["Adv: OPG"].block == 0 and adv["OCT macula + RNFL"].block == 1
+
+
+def test_page_with_only_tests_is_not_a_failure():
+    llm = FakeLLM(items=[], advice=[RawAdvice(text="CBC, LFT", kind="test")])
+    resp = run_scan(image_bytes(), llm)
+    assert resp.ok and resp.medicines == [] and len(resp.advice) == 1
+    assert "only tests" in resp.message and llm.extract_calls == 1          # no pointless retry
+    assert "blood test" in resp.advice[0].explanation.en and "liver" in resp.advice[0].explanation.en
+
+
+def test_unknown_advice_is_not_guessed():
+    resp = run_scan(image_bytes(), FakeLLM(items=[item()], advice=[RawAdvice(text="Rest for 2 days")]))
+    assert resp.advice[0].explanation is None
+
+
+def test_safety_checks_stay_within_one_patient():
+    # two NSAIDs, but for two different patients on the same page: not a "same type twice" warning
+    a = item(raw_text="Tab Brufen 1+0+1", name_guess="Brufen", block=0)
+    b = item(raw_text="Tab Ponstan 1+0+1", name_guess="Ponstan", block=1)
+    meds = run_scan(image_bytes(), FakeLLM(items=[a, b], blocks=2)).medicines
+    assert not any("same type" in f for m in meds for f in m.flags)
+
+
+@pytest.mark.parametrize("text, slots, qty", [
+    ("1x4", ["morning", "afternoon", "evening", "night"], "1"),
+    ("(E/D) 1x4", ["morning", "afternoon", "evening", "night"], "1"),
+    ("1 x 3", ["morning", "afternoon", "night"], "1"),
+    ("2x2", ["morning", "night"], "2"),
+    ("1 drop x4", ["morning", "afternoon", "evening", "night"], "1 drop"),
+    ("8 hrly", ["morning", "afternoon", "night"], ""),
+    ("4 times a day", ["morning", "afternoon", "evening", "night"], ""),
+])
+def test_amount_times_per_day(text, slots, qty):
+    r = parse_dosing(text)
+    assert r.schedule.slots() == slots and r.quantity == qty
+
+
+@pytest.mark.parametrize("text, days", [("1x3 x5d", 5), ("x 5/7", 5), ("1x2 x 1/12", 30)])
+def test_durations_are_not_read_as_times_per_day(text, days):
+    assert parse_dosing(text).duration_days == days
+
+
+def test_eye_drop_names():
+    index = get_index()
+    assert index.auto_accept(index.search("Hylo")).brand == "Hylo"          # exactly as written, not a guessed variant
+    assert index.auto_accept(index.search("Hyfe")) is None                 # unclear: decided from the photo

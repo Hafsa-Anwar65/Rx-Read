@@ -7,6 +7,8 @@ translation can never say "twice a day" while the reminders fire three times.
 
 from __future__ import annotations
 
+import re
+
 from .schemas import Instructions, Schedule
 
 _UNIT = {
@@ -106,3 +108,38 @@ def duration_question(name: str) -> Instructions:
         roman_urdu=f"{name} kitne din leni hai? Prescription par din nahi likhe.",
         urdu=f"{name} کتنے دن لینی ہے؟ نسخے پر دن نہیں لکھے۔",
     )
+
+
+# Common tests on Pakistani prescriptions -> (English, Roman Urdu, Urdu). Matched as whole words.
+_TESTS: list[tuple[str, tuple[str, str, str]]] = [
+    (r"opg", ("OPG: an X-ray of the whole mouth and teeth", "OPG: poore munh aur daanton ka X-ray",
+              "او پی جی: پورے منہ اور دانتوں کا ایکسرے")),
+    (r"oct", ("OCT: a painless scan of the back of the eye", "OCT: aankh ke andar ka scan (dard nahi hota)",
+              "او سی ٹی: آنکھ کے اندر کا اسکین")),
+    (r"rnfl", ("RNFL: part of the eye scan that checks the eye nerve", "RNFL: aankh ki nas ko check karne wala scan",
+               "آر این ایف ایل: آنکھ کی نس کا معائنہ")),
+    (r"cbc", ("CBC: a basic blood test", "CBC: khoon ka aam test", "سی بی سی: خون کا عام ٹیسٹ")),
+    (r"lfts?", ("LFT: a blood test for the liver", "LFT: jigar (liver) ka khoon ka test", "ایل ایف ٹی: جگر کا ٹیسٹ")),
+    (r"rfts?", ("RFT: a blood test for the kidneys", "RFT: gurdon (kidney) ka khoon ka test", "آر ایف ٹی: گردوں کا ٹیسٹ")),
+    (r"hba1c", ("HbA1c: average blood sugar over 3 months", "HbA1c: 3 mahine ki average sugar ka test",
+                "ایچ بی اے ون سی: تین ماہ کی اوسط شوگر")),
+    (r"ecg|ekg", ("ECG: a quick test of the heartbeat", "ECG: dil ki dharkan ka test", "ای سی جی: دل کی دھڑکن کا ٹیسٹ")),
+    (r"usg|ultrasound", ("Ultrasound scan", "Ultrasound scan", "الٹراساؤنڈ")),
+    (r"x[\s-]?ray|cxr", ("X-ray", "X-ray", "ایکسرے")),
+    (r"urine (?:d/?r|re|routine)|urine", ("Urine test", "Peshab ka test", "پیشاب کا ٹیسٹ")),
+]
+
+
+def explain_advice(text: str, kind: str) -> Instructions | None:
+    """Plain-language meaning of a test or referral, or None when we don't know it (never guessed)."""
+    t = " " + text.lower() + " "
+    found = [names for pattern, names in _TESTS if re.search(rf"(?<![a-z]){pattern}(?![a-z])", t)]
+    if found:
+        return Instructions(en=". ".join(f[0] for f in found) + ".",
+                            roman_urdu=". ".join(f[1] for f in found) + ".",
+                            urdu="۔ ".join(f[2] for f in found) + "۔")
+    if kind == "referral":
+        return Instructions(en=f"The doctor wants you to see: {text}.",
+                            roman_urdu=f"Doctor chahte hain ke aap yahan dikhayein: {text}.",
+                            urdu=f"ڈاکٹر چاہتے ہیں کہ آپ یہاں دکھائیں: {text}۔")
+    return None

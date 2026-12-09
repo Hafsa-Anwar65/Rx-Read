@@ -580,6 +580,16 @@
     ]
   },
   {
+    "brand": "Ciloxan",
+    "generic": "Ciprofloxacin",
+    "category": "Antibiotic eye drops",
+    "purpose": "Eye infection",
+    "forms": [
+      "drops"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Cinnarizine",
     "generic": "Cinnarizine",
     "category": "Antivertigo",
@@ -1303,6 +1313,54 @@
     "aliases": []
   },
   {
+    "brand": "Hylo",
+    "generic": "Sodium hyaluronate",
+    "category": "Eye lubricant",
+    "purpose": "Dry eyes (Hylo eye drops - check which one on the box)",
+    "forms": [
+      "drops"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Hylo Forte",
+    "generic": "Sodium hyaluronate",
+    "category": "Eye lubricant",
+    "purpose": "Dry eyes",
+    "forms": [
+      "drops"
+    ],
+    "aliases": [
+      "Hylo-Forte"
+    ]
+  },
+  {
+    "brand": "Hylo-Comod",
+    "generic": "Sodium hyaluronate",
+    "category": "Eye lubricant",
+    "purpose": "Dry eyes",
+    "forms": [
+      "drops"
+    ],
+    "aliases": [
+      "Hylo Comod",
+      "Hylocomod"
+    ]
+  },
+  {
+    "brand": "Hylo-Fresh",
+    "generic": "Sodium hyaluronate",
+    "category": "Eye lubricant",
+    "purpose": "Dry / tired eyes",
+    "forms": [
+      "drops"
+    ],
+    "aliases": [
+      "Hylo Fresh",
+      "Hylofresh"
+    ]
+  },
+  {
     "brand": "Imatinib",
     "generic": "Imatinib",
     "category": "Anticancer",
@@ -1637,12 +1695,32 @@
     "aliases": []
   },
   {
+    "brand": "Lumigan",
+    "generic": "Bimatoprost",
+    "category": "Glaucoma eye drops",
+    "purpose": "Glaucoma (eye pressure)",
+    "forms": [
+      "drops"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Lyrica",
     "generic": "Pregabalin",
     "category": "Neuropathic",
     "purpose": "Nerve pain",
     "forms": [
       "capsule"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Maxitrol",
+    "generic": "Neomycin + Polymyxin B + Dexamethasone",
+    "category": "Eye drops",
+    "purpose": "Eye infection / inflammation",
+    "forms": [
+      "drops"
     ],
     "aliases": []
   },
@@ -2015,6 +2093,16 @@
     "aliases": []
   },
   {
+    "brand": "Optive",
+    "generic": "Carboxymethylcellulose + Glycerin",
+    "category": "Eye lubricant",
+    "purpose": "Dry eyes",
+    "forms": [
+      "drops"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Osnate D",
     "generic": "Calcium + Vitamin D",
     "category": "Supplement",
@@ -2165,6 +2253,18 @@
     "aliases": []
   },
   {
+    "brand": "Pred Forte",
+    "generic": "Prednisolone acetate",
+    "category": "Steroid eye drops",
+    "purpose": "Eye inflammation",
+    "forms": [
+      "drops"
+    ],
+    "aliases": [
+      "Predforte"
+    ]
+  },
+  {
     "brand": "Pregabalin",
     "generic": "Pregabalin",
     "category": "Nerve pain",
@@ -2245,6 +2345,18 @@
       "tablet"
     ],
     "aliases": []
+  },
+  {
+    "brand": "Refresh Tears",
+    "generic": "Carboxymethylcellulose",
+    "category": "Eye lubricant",
+    "purpose": "Dry eyes",
+    "forms": [
+      "drops"
+    ],
+    "aliases": [
+      "Refresh"
+    ]
   },
   {
     "brand": "Rifampicin",
@@ -2590,6 +2702,18 @@
     ]
   },
   {
+    "brand": "Systane Ultra",
+    "generic": "Polyethylene glycol + Propylene glycol",
+    "category": "Eye lubricant",
+    "purpose": "Dry eyes",
+    "forms": [
+      "drops"
+    ],
+    "aliases": [
+      "Systane"
+    ]
+  },
+  {
     "brand": "Tacrolimus",
     "generic": "Tacrolimus",
     "category": "Immunosuppressant",
@@ -2638,6 +2762,18 @@
       "injection"
     ],
     "aliases": []
+  },
+  {
+    "brand": "Tears Naturale",
+    "generic": "Dextran + Hypromellose",
+    "category": "Eye lubricant",
+    "purpose": "Dry eyes",
+    "forms": [
+      "drops"
+    ],
+    "aliases": [
+      "Tears Natural"
+    ]
   },
   {
     "brand": "Tegral",
@@ -2747,6 +2883,16 @@
     "generic": "Tobramycin + Dexamethasone",
     "category": "Eye drops",
     "purpose": "Eye infection / inflammation",
+    "forms": [
+      "drops"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Tobrex",
+    "generic": "Tobramycin",
+    "category": "Antibiotic eye drops",
+    "purpose": "Eye infection",
     "forms": [
       "drops"
     ],
@@ -2885,6 +3031,16 @@
     "aliases": []
   },
   {
+    "brand": "Vigamox",
+    "generic": "Moxifloxacin",
+    "category": "Antibiotic eye drops",
+    "purpose": "Eye infection",
+    "forms": [
+      "drops"
+    ],
+    "aliases": []
+  },
+  {
     "brand": "Voren",
     "generic": "Diclofenac Sodium",
     "category": "NSAID",
@@ -2892,6 +3048,16 @@
     "forms": [
       "tablet",
       "injection"
+    ],
+    "aliases": []
+  },
+  {
+    "brand": "Xalatan",
+    "generic": "Latanoprost",
+    "category": "Glaucoma eye drops",
+    "purpose": "Glaucoma (eye pressure)",
+    "forms": [
+      "drops"
     ],
     "aliases": []
   },

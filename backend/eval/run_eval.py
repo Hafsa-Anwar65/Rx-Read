@@ -4,7 +4,8 @@ eval/labels.json holds the correct answer for every sample photo (read by hand).
 This script runs each photo through the real pipeline and compares.
 
   # real test: Gemini reads the photos (needs GEMINI_API_KEY)
-  python eval/run_eval.py                 # uses the 20 photos in eval/samples
+  python eval/run_eval.py                 # uses the photos in eval/samples and eval/real
+  python eval/run_eval.py --only real     # only the real prescriptions
 
   # offline check of everything AFTER the AI (rules, database, translations):
   # pretends Gemini read every line perfectly. No API key needed.
@@ -37,7 +38,7 @@ load_env()
 from pipeline.graph import run_scan            # noqa: E402
 from pipeline.llm import FakeLLM, make_llm, provider_name  # noqa: E402
 from pipeline.retriever import normalise       # noqa: E402
-from pipeline.schemas import RawItem           # noqa: E402
+from pipeline.schemas import RawAdvice, RawItem  # noqa: E402
 
 SLOT_NAMES = ("morning", "afternoon", "night")
 
@@ -50,6 +51,10 @@ def expected(item: dict, shared: str) -> dict:
     m = re.search(r"(\d)\s*\+\s*(\d)\s*\+\s*(\d)", d)
     if m:
         slots = [s for s, v in zip(SLOT_NAMES, m.groups()) if v != "0"]
+    elif re.search(r"(\d)\s*[x×]\s*([1-4])\b", d):
+        times = int(re.search(r"(\d)\s*[x×]\s*([1-4])\b", d).group(2))
+        slots = [["morning"], ["morning", "night"], ["morning", "afternoon", "night"],
+                 ["morning", "afternoon", "evening", "night"]][times - 1]
     elif "bd" in d.split():
         slots = ["morning", "night"]
     elif "tds" in d.split():
@@ -59,7 +64,8 @@ def expected(item: dict, shared: str) -> dict:
     food = "after" if re.search(r"\bp\s*/\s*c\b|\bpc\b", d) else "before" if re.search(r"\ba\s*/\s*c\b|\bac\b", d) else None
     days_m = re.search(r"(\d+)\s*days?", shared or "")
     days = int(days_m.group(1)) if days_m and (slots or when_needed) else None
-    return {"name": item["name"], "slots": slots, "when_needed": when_needed, "food": food, "days": days}
+    return {"name": item["name"], "slots": slots, "when_needed": when_needed, "food": food, "days": days,
+            "names": [item["name"], *item.get("also_ok", [])], "block": item.get("block", 0)}
 
 
 def _same_name(a: str, b: str) -> bool:
@@ -70,7 +76,7 @@ def _same_name(a: str, b: str) -> bool:
 def compare(exp: dict, got) -> list[str]:
     """Returns the list of mistakes (empty = correct)."""
     errors = []
-    if not got.match.matched or not _same_name(got.name, exp["name"]):
+    if not got.match.matched or not any(_same_name(got.name, n) for n in exp.get("names", [exp["name"]])):
         errors.append(f'name: got "{got.name}"{"" if got.match.matched else " (not recognised)"}')
     if got.schedule.slots() != exp["slots"]:
         errors.append(f"times: got {got.schedule.slots()} expected {exp['slots']}")
@@ -80,6 +86,8 @@ def compare(exp: dict, got) -> list[str]:
         errors.append(f"food: got {got.food} expected {exp['food']}")
     if exp["days"] is not None and got.duration_days != exp["days"]:
         errors.append(f"days: got {got.duration_days} expected {exp['days']}")
+    if got.block != exp.get("block", 0):
+        errors.append(f"block: got {got.block + 1} expected {exp.get('block', 0) + 1} (mixed up two prescriptions)")
     return errors
 
 
@@ -88,10 +96,12 @@ def compare(exp: dict, got) -> list[str]:
 def oracle_llm(sample: dict) -> FakeLLM:
     items = [
         RawItem(raw_text=f"{i['name']} {i['strength']} {i['dosage']}", name_guess=i["name"], strength=i["strength"],
-                form=i["form"], dosage_as_written=i["dosage"], legibility="high")
+                form=i["form"], dosage_as_written=i["dosage"], legibility="high", block=i.get("block", 0))
         for i in sample["items"]
     ]
-    return FakeLLM(items=items, shared_dosage=sample["shared"])
+    advice = [RawAdvice(text=a["text"], kind=a.get("kind", "advice"), block=a.get("block", 0))
+              for a in sample.get("advice", [])]
+    return FakeLLM(items=items, shared_dosage=sample["shared"], advice=advice, blocks=sample.get("blocks", 1))
 
 
 def blank_image() -> bytes:
@@ -121,7 +131,8 @@ def _hint(error: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    default_images = HERE / "samples" if (HERE / "samples").exists() else HERE.parent.parent.parent / "Samples (Training)"
+    # eval/ holds samples/ (20 synthetic) and real/ (real prescriptions, personal details blacked out)
+    default_images = HERE if (HERE / "samples").exists() else HERE.parent.parent.parent / "Samples (Training)"
     ap.add_argument("--images", default=str(default_images),
                     help="folder with the sample photos (sub-folders as in labels.json)")
     ap.add_argument("--labels", default=str(HERE / "labels.json"))
@@ -185,6 +196,7 @@ def main() -> int:
     report = []
     t0 = time.time()
     errors_in_a_row: list[str] = []
+    false_meds = advice_total = advice_found = 0
     for n, s in enumerate(samples):
         if n and not args.oracle and args.delay:
             time.sleep(args.delay)
@@ -219,7 +231,7 @@ def main() -> int:
         for idx, item in enumerate(s["items"]):
             exp = expected(item, s["shared"])
             # pair by name first, then by position
-            got = next((g for g in got_meds if _same_name(g.name, exp["name"])), None)
+            got = next((g for g in got_meds if any(_same_name(g.name, n) for n in exp["names"])), None)
             if got is None and idx < len(got_meds):
                 got = got_meds[idx]
             errors = ["missing: medicine not returned"] if got is None else compare(exp, got)
@@ -232,6 +244,13 @@ def main() -> int:
             rows.append({"expected": exp["name"], "got": got.name if got else None, "ok": ok,
                          "flagged_for_review": bool(got and got.confidence != "high"), "errors": errors})
         extra = len(got_meds) - len(s["items"])
+        if extra > 0:
+            false_meds += extra          # e.g. a vital sign or a test read as a medicine
+        exp_adv = s.get("advice", [])
+        got_adv = " | ".join(a.text.lower() for a in (resp.advice if resp else []))
+        adv_found = sum(1 for a in exp_adv if all(w in got_adv for w in a["text"].lower().split()))
+        advice_total += len(exp_adv)
+        advice_found += adv_found
         n_ok = sum(r["ok"] for r in rows)
         mark = "OK " if n_ok == len(rows) and extra <= 0 else "ERR"
         shown = found[s["file"]].name if s["file"] in found else s["file"]
@@ -248,6 +267,9 @@ def main() -> int:
     print(f"\nMedicines fully correct : {correct}/{total} = {100 * correct / max(total, 1):.1f}%")
     print(f"Correct or flagged      : {needs_review_ok}/{total} = {100 * needs_review_ok / max(total, 1):.1f}%"
           "   (wrong items the app asked the patient to check)")
+    print(f"Wrong extra 'medicines' : {false_meds}   (things that are not medicines, e.g. vitals or tests)")
+    if advice_total:
+        print(f"Tests / referrals found : {advice_found}/{advice_total}")
     print(f"Time                    : {secs:.0f}s ({secs / max(len(samples), 1):.1f}s per prescription)")
     Path(args.report).write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"Details saved to {args.report}")

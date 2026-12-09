@@ -75,11 +75,32 @@ Real doctors' prescriptions in Pakistan (read carefully):
   ("صبح شام", "کھانے کے بعد", "رات کو سوتے وقت"). Copy Urdu exactly in Urdu script; do not translate.
 - A changing dose ("1+1+1 x3d then 1+0+1") belongs to ONE medicine: copy the whole thing.
 - Crossed-out / struck-through lines were cancelled by the doctor: do NOT return them.
-- NOT medicines, do not return them: lab tests and investigations (CBC, LFT, RFT, X-ray, USG, ECG, HbA1c),
-  diagnosis and history notes (c/o, Dx, h/o, BP 120/80, wt, temp), advice (Adv:, diet, rest, f/u / follow up),
-  and the doctor's stamp or signature.
+- NOT medicines, never put them in "items": lab tests and investigations (CBC, LFT, RFT, X-ray, USG, ECG,
+  HbA1c), diagnosis and history notes (c/o, Dx, h/o, BP 120/80, wt, temp), advice (Adv:, diet, rest, f/u),
+  and the doctor's stamp or signature. Tests, referrals and advice go in "advice" instead (see below).
 - IV fluids and drips (N/S, D/S, Ringer lactate, "Drip ...") and injections ARE medicines: return them.
 - Stamps, letterhead logos and printed pharmacy text are not medicine lines.
+- "1x4", "1 x 3", "2x2" mean AMOUNT x TIMES PER DAY (1x4 = one dose four times a day). Copy them exactly.
+- Form abbreviations: E/D = eye drops, E/O = eye ointment, N/D = nasal drops, Ear/D = ear drops (form "drops");
+  Oint / Cr / Gel = cream; Syp / Susp = syrup; Inj = injection; Inh = inhaler.
+
+Hospital and clinic slips (printed forms):
+- Printed boxes such as Patient's Name, Date, Refer to OPD/Ward, Symptoms & Signs, BP, PR (pulse), Saturation,
+  Temperature, Weight, Height are FORM FIELDS. The numbers in them (72, 96%, 98F, 30, 129) are vitals,
+  never doses. Never return vitals, names or dates as medicines.
+- Medicines are usually under "Rx", "Treatment", "Finding & Treatment" or "Tx", often after a dash.
+- Doctors write in different ink colours, at an angle, across printed lines, and partly under stamps.
+  Read every handwritten line in every direction. A stamp or signature on top does not cancel a line.
+- A page can hold SEVERAL separate prescriptions (e.g. two blocks, each with its own Patient's Name and Date).
+  Set "blocks" to how many there are and put each line's block number in "block" (0 = top or first block).
+  Never mix lines from different blocks.
+
+Tests, referrals and advice (NOT medicines, but return them in "advice"):
+- Tests / scans / X-rays: OPG, OCT, RNFL, CBC, LFT, RFT, HbA1c, ECG, USG, X-ray, urine D/R ... -> kind "test".
+- "Refer to ...", "review by Dr ...", "orthodontic / eye / ENT clinic" -> kind "referral".
+- Other written instructions (diet, rest, follow up in 1 week, "Adv: ...") -> kind "advice".
+- Copy each as written, with its block number. If the page has ONLY tests or advice and no medicine,
+  it is still a prescription: is_prescription = true, items = [], and fill "advice".
 
 Shared instructions:
 - If a duration or instruction is written on its own line, not attached to one medicine (for example
@@ -480,8 +501,10 @@ class FakeLLM:
 
     def __init__(self, items: list[RawItem] | None = None, strict_items: list[RawItem] | None = None,
                  verify_choice: int = 0, is_prescription: bool = True, shared_dosage: str = "",
-                 reread: dict[int, str] | None = None):
+                 reread: dict[int, str] | None = None, advice: list | None = None, blocks: int = 1):
         self.items = items if items is not None else SAMPLE_ITEMS
+        self.advice = advice or []
+        self.blocks = blocks
         self.shared_dosage = shared_dosage
         self.strict_items = strict_items
         self.verify_choice = verify_choice
@@ -496,7 +519,8 @@ class FakeLLM:
         self.extract_calls += 1
         items = self.strict_items if (strict and self.strict_items is not None) else self.items
         return ExtractResult(is_prescription=self.is_prescription, items=[i.model_copy() for i in items],
-                             shared_dosage_as_written=self.shared_dosage)
+                             shared_dosage_as_written=self.shared_dosage, blocks=self.blocks,
+                             advice=[a.model_copy() for a in self.advice])
 
     def verify(self, items: list[dict], image_bytes: bytes | None = None,
                mime_type: str = "image/jpeg") -> VerifyResult:

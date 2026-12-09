@@ -1515,5 +1515,49 @@
   ],
   "shared": "x 5 days",
   "sha256": "e9f41707f3261a15f205bdc74626f50ec1b1ff77916d4da6f2374d7742f6aa07"
+ },
+ {
+  "file": "real/real_01.jpg",
+  "source": "real hospital slip (names and stamp blacked out)",
+  "sha256": "6b8eeb30387be1a9f9abf496e1e39c9951419bba7582ef31a1d24ebae9cd197a",
+  "blocks": 2,
+  "shared": "",
+  "items": [
+   {
+    "name": "Hylo",
+    "also_ok": [
+     "Hylo-Comod",
+     "Hylo Forte",
+     "Hylo-Fresh"
+    ],
+    "strength": "",
+    "form": "drops",
+    "dosage": "(E/D) 1x4",
+    "block": 1,
+    "note": "name read as 'Hylo (E/D)' - unconfirmed"
+   }
+  ],
+  "advice": [
+   {
+    "text": "OPG",
+    "kind": "test",
+    "block": 0
+   },
+   {
+    "text": "Orthodontic",
+    "kind": "referral",
+    "block": 0
+   },
+   {
+    "text": "OCT",
+    "kind": "test",
+    "block": 1
+   },
+   {
+    "text": "RNFL",
+    "kind": "test",
+    "block": 1
+   }
+  ]
  }
 ]
